@@ -1,20 +1,23 @@
-import { faPepperHot } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Link } from "react-router-dom";
-import NavigationMenu from "./NavigationMenu";
+import Link from "next/link";
+import { BiPlus } from "react-icons/bi";
+import { FaPlus, FaSearch } from "react-icons/fa";
 
 export default function Header() {
   return (
-    <div className="flex items-center justify-between px-2 border-b h-14">
-      <div className="flex items-center space-x-2 text-2xl">
-        <Link className="font-bold" to="/">
-          <FontAwesomeIcon className="text-red-700" icon={faPepperHot} />{" "}
-          CulinaryCode
+    <div className="w-full">
+      <nav className="container relative flex flex-wrap items-center justify-between mx-auto p-4">
+        <Link href="/" className="font-bold text-2xl">
+          Culinary Code
         </Link>
-      </div>
-      <div>
-        <NavigationMenu />
-      </div>
+        <div className="space-x-4 flex flex-wrap">
+          <Link href="/recipe/create" className="flex flex-auto">
+            Create <FaPlus /> 
+          </Link>
+          <Link href="/search" className="flex flex-auto">
+            Search <FaSearch /> 
+          </Link>
+        </div>
+      </nav>
     </div>
   );
 }
