@@ -1,22 +1,57 @@
+"use client";
+
 import Link from "next/link";
-import { BiPlus } from "react-icons/bi";
-import { FaPlus, FaSearch } from "react-icons/fa";
+import { useState } from "react";
+import { FaBars, FaFileImport, FaPlus, FaSearch } from "react-icons/fa";
+import { FaPlateWheat, FaX } from "react-icons/fa6";
 
 export default function Header() {
+  const [showMenu, setShowMenu] = useState(false);
   return (
     <div className="w-full">
-      <nav className="container relative flex flex-wrap items-center justify-between mx-auto p-4">
-        <Link href="/" className="font-bold text-2xl">
+      <div className="container relative flex flex-wrap items-center justify-between mx-auto p-2">
+        <Link href="/" className="text-2xl">
           Culinary Code
         </Link>
-        <div className="space-x-4 flex flex-wrap">
-          <Link href="/recipe/create" className="flex flex-auto">
-            Create <FaPlus /> 
+        <nav className="hidden sm:flex justify-between items-center gap-4">
+          <Link href="/recipe/create">
+            Create <FaPlus />
           </Link>
-          <Link href="/search" className="flex flex-auto">
-            Search <FaSearch /> 
+          <Link href="/recipe/create">
+            Import <FaFileImport />
           </Link>
+          <Link href="/recipe/create">
+            Meal Plan <FaPlateWheat />
+          </Link>
+          <Link href="/search">
+            Search <FaSearch />
+          </Link>
+        </nav>
+
+        <div className="sm:hidden flex flex-col items-end gap-1">
+          <button onClick={() => setShowMenu(!showMenu)}>
+            {showMenu ? <FaX /> : <FaBars />}
+          </button>
         </div>
+      </div>
+      <nav className="flex flex-col items-end gap-2">
+        {showMenu && (
+          <>
+            <Link href="/recipe/create" className="menuLink">
+              <FaPlus /> Create
+            </Link>
+            <Link href="/recipe/create" className="menuLink">
+              <FaFileImport /> Import
+            </Link>
+            <Link href="/recipe/create" className="menuLink">
+              <FaPlateWheat /> Meal Plan
+            </Link>
+            <Link href="/search" className="menuLink">
+              <FaSearch />
+              Search
+            </Link>
+          </>
+        )}
       </nav>
     </div>
   );
