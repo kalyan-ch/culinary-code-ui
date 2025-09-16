@@ -27,5 +27,25 @@ body {
 }
 
 .createFormFields {
-  @apply border border-amber-100 rounded p-2 w-full mb-2;
+  @apply border border-slate-100 rounded p-2 w-full mb-2;
+}
+
+.primaryButton {
+  @apply border rounded-xl p-3 bg-blue-400 text-black cursor-pointer;
+}
+
+.secondaryButton {
+  @apply border rounded-xl p-2 cursor-pointer;
+}
+
+table.ingTable td {
+  @apply justify-center items-center;
+}
+
+td > input {
+  @apply border border-slate-100 rounded p-2 my-2;
+}
+
+td > select {
+  @apply border border-slate-100 rounded p-2.5;
 }
