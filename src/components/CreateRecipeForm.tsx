@@ -10,7 +10,12 @@ export default function CreateRecipeForm() {
   };
 
   return (
-    <form name="createForm" method="post" onSubmit={handleSubmit}>
+    <form
+      name="createForm"
+      method="post"
+      className="p-2"
+      onSubmit={handleSubmit}
+    >
       <input
         name="recipeName"
         placeholder="Recipe Name"
@@ -22,7 +27,7 @@ export default function CreateRecipeForm() {
         placeholder="Description"
         className="createFormFields"
       />
-      <div className="flex space-x-4">
+      <div className="flex space-x-4 py-2">
         <input
           name="prepTime"
           placeholder="Preparation time in mins"
@@ -60,9 +65,7 @@ export default function CreateRecipeForm() {
       />
       <IngredientTable />
       <div className="text-right">
-        <button className="primaryButton">
-          Save Recipe
-        </button>
+        <button className="primaryButton">Save Recipe</button>
       </div>
     </form>
   );

@@ -26,26 +26,30 @@ body {
   @apply flex flex-auto gap-2;
 }
 
+button {
+  cursor: pointer;
+}
+
 .createFormFields {
-  @apply border border-slate-100 rounded p-2 w-full mb-2;
+  @apply border border-slate-100 rounded w-full p-2 mb-2 focus:outline-none focus:ring-1 focus:ring-amber-200;
 }
 
 .primaryButton {
-  @apply border rounded-xl p-3 bg-blue-400 text-black cursor-pointer;
+  @apply border rounded-xl p-3 bg-blue-400 text-black;
 }
 
 .secondaryButton {
-  @apply border rounded-xl p-2 cursor-pointer;
+  @apply border rounded-xl p-2;
 }
 
-table.ingTable td {
-  @apply justify-center items-center;
+td input {
+  @apply border border-slate-100 rounded p-2 my-2 mx-auto w-3/4 focus:outline-none focus:ring-1 focus:ring-amber-200;
 }
 
-td > input {
-  @apply border border-slate-100 rounded p-2 my-2;
-}
-
-td > select {
+td select {
   @apply border border-slate-100 rounded p-2.5;
+}
+
+td div {
+  @apply flex items-center justify-center;
 }

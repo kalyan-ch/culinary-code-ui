@@ -1,11 +1,18 @@
 "use client";
 
-import { JSX, useState } from "react";
+import { ChangeEvent, useState } from "react";
 import { FaTrash } from "react-icons/fa";
 
 export default function IngredientTable() {
-  const [ingCount, setIngCount] = useState(1);
-  const renderedRows: JSX.Element[] = [];
+  const [ingredients, setIngredients] = useState([
+    {
+      id: 1,
+      ingredientName: "",
+      quantity: 0,
+      unit: "",
+      notes: "",
+    },
+  ]);
 
   const selectOptions = [
     "",
@@ -16,6 +23,8 @@ export default function IngredientTable() {
     "millilitre",
     "litre",
     "gallons",
+    "tbsp",
+    "tsp",
   ];
 
   const renderedOpts = selectOptions.map((opt, i) => (
@@ -23,49 +32,126 @@ export default function IngredientTable() {
   ));
 
   const addTableRow = () => {
-    setIngCount(ingCount + 1);
+    let newId = 1;
+    if (ingredients.length !== 0) {
+      newId = ingredients[ingredients.length - 1].id + 1;
+    }
+
+    setIngredients([
+      ...ingredients,
+      {
+        id: newId,
+        ingredientName: "",
+        quantity: 0,
+        unit: "",
+        notes: "",
+      },
+    ]);
   };
-  for (let index = 0; index < ingCount; index++) {
-    const row = (
-      <tr key={index} className="my-2">
-        <td>{index + 1}</td>
-        <td>
+
+  const handleSelectChange = (
+    e: ChangeEvent<HTMLSelectElement>,
+    id: number
+  ) => {
+    setIngredients((ingredients) =>
+      ingredients.map((row) =>
+        row.id === id ? { ...row, unit: e.target.value } : row
+      )
+    );
+  };
+
+  const handleIngNameChange = (
+    e: ChangeEvent<HTMLInputElement>,
+    id: number
+  ) => {
+    setIngredients((ingredients) =>
+      ingredients.map((row) =>
+        row.id === id ? { ...row, ingredientName: e.target.value } : row
+      )
+    );
+  };
+
+  const handleQuantityChange = (
+    e: ChangeEvent<HTMLInputElement>,
+    id: number
+  ) => {
+    setIngredients((ingredients) =>
+      ingredients.map((row) =>
+        row.id === id ? { ...row, quantity: parseFloat(e.target.value) } : row
+      )
+    );
+  };
+
+  const handleNotesChange = (e: ChangeEvent<HTMLInputElement>, id: number) => {
+    setIngredients((ingredients) =>
+      ingredients.map((row) =>
+        row.id === id ? { ...row, notes: e.target.value } : row
+      )
+    );
+  };
+
+  const deleteRow = (id: number) => {
+    const deletedIngredients = ingredients.filter((row) => row.id != id);
+    setIngredients(deletedIngredients);
+  };
+
+  const renderedRows = ingredients.map((row, index) => (
+    <tr key={row.id} className="my-2">
+      <td>{index + 1}</td>
+      <td>
+        <div>
           <input
             name={`ingredientName${index}`}
             type="text"
             placeholder="Ingredient Name"
+            value={row.ingredientName}
+            onChange={(e) => handleIngNameChange(e, row.id)}
           />
-        </td>
-        <td>
+        </div>
+      </td>
+      <td>
+        <div>
           <input
             name={`quantity${index}`}
             type="number"
             placeholder="Quantity"
+            value={row.quantity}
+            onChange={(e) => handleQuantityChange(e, row.id)}
           />
-        </td>
-        <td>
-          <select className="ml-6">{renderedOpts}</select>
-        </td>
-        <td>
+        </div>
+      </td>
+      <td>
+        <div>
+          <select
+            value={row.unit}
+            onChange={(e) => handleSelectChange(e, row.id)}
+          >
+            {renderedOpts}
+          </select>
+        </div>
+      </td>
+      <td>
+        <div>
           <input
             name={`notes${index}`}
-            type="number"
+            type="text"
+            value={row.notes}
             placeholder="Notes"
+            onChange={(e) => handleNotesChange(e, row.id)}
           />
-        </td>
-        <td>
-          <button className="ml-10">
-            <FaTrash />
-          </button>
-        </td>
-      </tr>
-    );
-    renderedRows.push(row);
-  }
+        </div>
+      </td>
+      <td>
+        <button onClick={() => deleteRow(row.id)}>
+          <FaTrash />
+        </button>
+      </td>
+    </tr>
+  ));
 
   return (
     <div>
-      <h2 className="text-xl mb-10">Ingredients</h2>
+      <h2 className="text-xl mb-4">Ingredients</h2>
       <div className="text-right">
         <button className="secondaryButton" onClick={addTableRow}>
           Add Ingredient
