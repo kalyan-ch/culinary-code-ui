@@ -19,12 +19,13 @@ export default function IngredientTable() {
     "grams",
     "ounces",
     "fluid ounces",
-    "kilogram",
-    "millilitre",
-    "litre",
+    "kilograms",
+    "millilitres",
+    "litres",
     "gallons",
     "tbsp",
     "tsp",
+    "cup"
   ];
 
   const renderedOpts = selectOptions.map((opt, i) => (
