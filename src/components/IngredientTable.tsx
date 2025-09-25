@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, useState } from "react";
-import { FaTrash } from "react-icons/fa";
+import { FaPlus, FaTrash } from "react-icons/fa";
 
 export default function IngredientTable() {
   const [ingredients, setIngredients] = useState([
@@ -25,7 +25,7 @@ export default function IngredientTable() {
     "gallons",
     "tbsp",
     "tsp",
-    "cup"
+    "cup",
   ];
 
   const renderedOpts = selectOptions.map((opt, i) => (
@@ -152,17 +152,20 @@ export default function IngredientTable() {
 
   return (
     <div>
-      <h2 className="text-xl mb-4">Ingredients</h2>
-      <div className="text-right">
-        <button className="secondaryButton" onClick={addTableRow}>
-          Add Ingredient
-        </button>
+      <div>
+        <div className="flex flex-wrap justify-between mb-5">
+          <span className="text-xl">Ingredients</span>
+          <button className="secondaryButton" onClick={addTableRow}>
+            <FaPlus />
+          </button>
+        </div>
       </div>
+
       <table className="w-full ingTable">
         <thead>
           <tr>
             <th>#</th>
-            <th>Ingredient Name</th>
+            <th>Name</th>
             <th>Quantity</th>
             <th>Unit</th>
             <th>Notes</th>

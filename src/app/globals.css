@@ -31,23 +31,27 @@ button {
 }
 
 .createFormFields {
-  @apply border border-slate-100 rounded w-full p-2 mb-2 focus:outline-none focus:ring-1 focus:ring-amber-200;
+  @apply border border-gray-900 dark:border-slate-100 rounded w-full p-2 mb-2;
+}
+
+.createFormNumberFields{
+  @apply border border-gray-900 dark:border-slate-100 rounded p-2 mb-2 w-1/2;
 }
 
 .primaryButton {
-  @apply border rounded-xl p-3 bg-blue-400 text-black;
+  @apply rounded-xl p-3 bg-blue-400 text-black;
 }
 
 .secondaryButton {
-  @apply border rounded-xl p-2;
+  @apply bg-green-700 rounded p-2;
 }
 
 td input {
-  @apply border border-slate-100 rounded p-2 my-2 mx-auto w-3/4 focus:outline-none focus:ring-1 focus:ring-amber-200;
+  @apply border border-gray-900 dark:border-slate-100 rounded p-2 my-2 mx-auto w-3/4;
 }
 
 td select {
-  @apply border border-slate-100 rounded p-2.5;
+  @apply border border-gray-900 dark:border-slate-100 rounded p-2.5;
 }
 
 td div {

@@ -1,6 +1,7 @@
 "use client";
 
 import IngredientTable from "./IngredientTable";
+import MultiSelect from "./MultiSelect";
 
 export default function CreateRecipeForm() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -8,6 +9,15 @@ export default function CreateRecipeForm() {
     const formData = new FormData(event.currentTarget);
     console.log(formData.get("cookTime"));
   };
+
+  const tags = [
+    "dinner",
+    "breakfast",
+    "rice dish",
+    "noodle dish",
+    "lunch",
+    "high protein",
+  ];
 
   return (
     <form
@@ -27,21 +37,6 @@ export default function CreateRecipeForm() {
         placeholder="Description"
         className="createFormFields"
       />
-      <div className="flex space-x-4 py-2">
-        <input
-          name="prepTime"
-          placeholder="Preparation time in mins"
-          type="number"
-          className="border border-slate-100 rounded p-2 mb-2 w-1/2"
-        />
-        <input
-          name="cookTime"
-          placeholder="Cooking time in mins"
-          type="number"
-          className="border border-slate-100 rounded p-2 mb-2 w-1/2"
-        />
-      </div>
-
       <textarea
         name="preparation"
         placeholder="Preparation Steps"
@@ -52,19 +47,35 @@ export default function CreateRecipeForm() {
         placeholder="Cooking Instructions"
         className="createFormFields"
       />
-      <input
-        name="servings"
-        placeholder="Number of servings"
-        type="number"
-        className="createFormFields"
-      />
+      <div className="flex space-x-4 py-2">
+        <input
+          name="prepTime"
+          placeholder="Prep time"
+          type="number"
+          className="createFormNumberFields"
+        />
+        <input
+          name="cookTime"
+          placeholder="Cooking time"
+          type="number"
+          className="createFormNumberFields"
+        />
+        <input
+          name="servings"
+          placeholder="Servings"
+          type="number"
+          className="createFormNumberFields"
+        />
+      </div>
+
       <textarea
         name="notes"
         placeholder="Additional Notes"
         className="createFormFields"
       />
       <IngredientTable />
-      <div className="text-right">
+      <MultiSelect options={tags} placeHolder="Tags" name="cuisines" />
+      <div className="text-right mt-20">
         <button className="primaryButton">Save Recipe</button>
       </div>
     </form>
