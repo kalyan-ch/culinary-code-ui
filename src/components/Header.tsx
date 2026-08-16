@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   FaBars,
-  FaCheese,
   FaFileImport,
   FaPlus,
   FaSearch,
@@ -14,74 +14,96 @@ import { FaX } from "react-icons/fa6";
 import { MdLocalGroceryStore } from "react-icons/md";
 import { TbChefHat } from "react-icons/tb";
 
+const menuItems = [
+  { icon: <FaPlus aria-hidden="true" />, title: "Create", path: "/recipe/create" },
+  { icon: <FaFileImport aria-hidden="true" />, title: "Import", path: "/recipe/import" },
+  { icon: <FaUtensils aria-hidden="true" />, title: "Meal Plan", path: "/meal-plan" },
+  { icon: <FaSearch aria-hidden="true" />, title: "Search", path: "/search" },
+  {
+    icon: <MdLocalGroceryStore aria-hidden="true" />,
+    title: "Grocery List",
+    path: "/meal-plan/grocery-list",
+  },
+];
+
 export default function Header() {
-  const menuItems = [
-    {
-      icon: <FaPlus />,
-      title: "Create",
-      path: "/recipe/create",
-    },
-    {
-      icon: <FaFileImport />,
-      title: "Import",
-      path: "/recipe/import",
-    },
-    {
-      icon: <FaUtensils />,
-      title: "Meal Plan",
-      path: "/meal-plan",
-    },
-    {
-      icon: <FaSearch />,
-      title: "Search",
-      path: "/search",
-    },
-    {
-      icon: <MdLocalGroceryStore />,
-      title: "Grocery List",
-      path: "/meal-plan/grocery-list",
-    },
-  ];
-
   const [showMenu, setShowMenu] = useState(false);
+  const pathname = usePathname();
 
-  const renderedNormalMenu = menuItems.map((item, i) => {
-    return (
-      <Link key={i} href={item.path}>
-        <div className="flex flex-wrap justify-between">
-          <span className="mt-1">{item.icon}</span>&nbsp;{item.title}
-        </div>
-      </Link>
-    );
-  });
+  // Close the mobile menu on route change
+  useEffect(() => {
+    setShowMenu(false);
+  }, [pathname]);
 
-  const renderedHiddenMenu = menuItems.map((item, i) => {
-    return (
-      <Link key={i} href={item.path} className="menuLink">
-        <span className="mt-1">{item.icon}</span>&nbsp;{item.title}
-      </Link>
-    );
-  });
+  const isActive = (path: string) => pathname === path;
+
   return (
-    <div className="w-full border-b border-slate-400">
-      <div className="container relative flex flex-wrap items-center justify-between mx-auto p-2">
-        <Link href="/" className="text-xl menuLink">
-          <TbChefHat className="mt-1" />
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/95 backdrop-blur">
+      <div className="container relative mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+        <Link href="/" className="menuLink font-heading text-xl text-primary">
+          <TbChefHat className="mt-0.5 shrink-0" aria-hidden="true" />
           Culinary Code
         </Link>
-        <nav className="hidden sm:flex justify-between items-center gap-4">
-          {renderedNormalMenu}
+
+        <nav aria-label="Primary" className="hidden md:block">
+          <ul className="flex items-center gap-1">
+            {menuItems.map((item) => (
+              <li key={item.path}>
+                <Link
+                  href={item.path}
+                  aria-current={isActive(item.path) ? "page" : undefined}
+                  className={`menuLink rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted ${
+                    isActive(item.path)
+                      ? "text-primary"
+                      : "text-surface-foreground"
+                  }`}
+                >
+                  <span className="mt-0.5">{item.icon}</span>
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
-        <div className="sm:hidden flex flex-col items-end gap-1">
-          <button onClick={() => setShowMenu(!showMenu)}>
-            {showMenu ? <FaX /> : <FaBars />}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="ghostButton px-3 py-2 md:hidden"
+          aria-expanded={showMenu}
+          aria-controls="mobile-menu"
+          aria-label={showMenu ? "Close menu" : "Open menu"}
+          onClick={() => setShowMenu((v) => !v)}
+        >
+          {showMenu ? <FaX aria-hidden="true" /> : <FaBars aria-hidden="true" />}
+        </button>
       </div>
-      <nav className="flex flex-col items-end gap-2">
-        {showMenu && <>{renderedHiddenMenu}</>}
-      </nav>
-    </div>
+
+      {showMenu && (
+        <nav
+          id="mobile-menu"
+          aria-label="Primary"
+          className="border-t border-border md:hidden"
+        >
+          <ul className="flex flex-col px-4 py-2">
+            {menuItems.map((item) => (
+              <li key={item.path}>
+                <Link
+                  href={item.path}
+                  aria-current={isActive(item.path) ? "page" : undefined}
+                  className={`menuLink rounded-lg px-2 py-3 text-base font-medium transition-colors hover:bg-muted ${
+                    isActive(item.path)
+                      ? "text-primary"
+                      : "text-surface-foreground"
+                  }`}
+                >
+                  <span className="mt-0.5">{item.icon}</span>
+                  {item.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
   );
 }

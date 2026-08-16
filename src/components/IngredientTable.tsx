@@ -97,14 +97,17 @@ export default function IngredientTable() {
   };
 
   const renderedRows = ingredients.map((row, index) => (
-    <tr key={row.id} className="my-2">
-      <td>{index + 1}</td>
+    <tr key={row.id} className="border-b border-border last:border-0">
+      <td className="px-2 py-2 text-center text-muted-foreground">
+        {index + 1}
+      </td>
       <td>
         <div>
           <input
             name={`ingredientName${index}`}
             type="text"
             placeholder="Ingredient Name"
+            aria-label={`Ingredient ${index + 1} name`}
             value={row.ingredientName}
             onChange={(e) => handleIngNameChange(e, row.id)}
           />
@@ -115,7 +118,9 @@ export default function IngredientTable() {
           <input
             name={`quantity${index}`}
             type="number"
+            min={0}
             placeholder="Quantity"
+            aria-label={`Ingredient ${index + 1} quantity`}
             value={row.quantity}
             onChange={(e) => handleQuantityChange(e, row.id)}
           />
@@ -124,6 +129,7 @@ export default function IngredientTable() {
       <td>
         <div>
           <select
+            aria-label={`Ingredient ${index + 1} unit`}
             value={row.unit}
             onChange={(e) => handleSelectChange(e, row.id)}
           >
@@ -138,13 +144,19 @@ export default function IngredientTable() {
             type="text"
             value={row.notes}
             placeholder="Notes"
+            aria-label={`Ingredient ${index + 1} notes`}
             onChange={(e) => handleNotesChange(e, row.id)}
           />
         </div>
       </td>
-      <td>
-        <button onClick={() => deleteRow(row.id)}>
-          <FaTrash />
+      <td className="text-center">
+        <button
+          type="button"
+          className="dangerButton"
+          aria-label={`Remove ingredient ${index + 1}`}
+          onClick={() => deleteRow(row.id)}
+        >
+          <FaTrash aria-hidden="true" />
         </button>
       </td>
     </tr>
@@ -152,27 +164,47 @@ export default function IngredientTable() {
 
   return (
     <div>
-      <div>
-        <div className="flex flex-wrap justify-between mb-5">
-          <span className="text-xl">Ingredients</span>
-          <button className="secondaryButton" onClick={addTableRow}>
-            <FaPlus />
-          </button>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 className="font-heading text-xl">Ingredients</h2>
+        <button
+          type="button"
+          className="secondaryButton"
+          aria-label="Add ingredient row"
+          onClick={addTableRow}
+        >
+          <FaPlus aria-hidden="true" />
+          Add
+        </button>
       </div>
 
-      <table className="w-full ingTable">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Name</th>
-            <th>Quantity</th>
-            <th>Unit</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody>{renderedRows}</tbody>
-      </table>
+      <div className="overflow-x-auto rounded-xl border border-border">
+        <table className="w-full min-w-[640px] text-sm">
+          <caption className="sr-only">List of recipe ingredients</caption>
+          <thead>
+            <tr className="bg-muted text-left">
+              <th scope="col" className="px-2 py-2 text-center">
+                #
+              </th>
+              <th scope="col" className="px-2 py-2">
+                Name
+              </th>
+              <th scope="col" className="px-2 py-2">
+                Quantity
+              </th>
+              <th scope="col" className="px-2 py-2">
+                Unit
+              </th>
+              <th scope="col" className="px-2 py-2">
+                Notes
+              </th>
+              <th scope="col" className="px-2 py-2 text-center">
+                <span className="sr-only">Remove</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>{renderedRows}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

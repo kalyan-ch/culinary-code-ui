@@ -1,6 +1,20 @@
 import type { Metadata } from "next";
+import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Culinary Code",
@@ -14,9 +28,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>
+      <body
+        className={`${fraunces.variable} ${inter.variable} flex min-h-screen flex-col`}
+      >
+        <a href="#main-content" className="sr-only-focusable">
+          Skip to main content
+        </a>
         <Header />
-        <div className="container mx-auto">{children}</div>
+        <main id="main-content" className="flex-1 w-full">
+          {children}
+        </main>
+        <Footer />
       </body>
     </html>
   );

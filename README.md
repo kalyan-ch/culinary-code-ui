@@ -56,7 +56,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). (Note the [backend](../culinary-code) API runs on port `8090`; its `/api/v1/login` endpoint already allows CORS from `http://localhost:5173`, a Vite origin — this app runs on Next's default port 3000, so that CORS config will need updating once integration begins.)
+Open [http://localhost:3000](http://localhost:3000). The [backend](../culinary-code) API runs on port `8090` and allows cross-origin requests from `http://localhost:3000` by default (configured via `app.cors.allowed-origins` in its `application.yml`), so this app can call it directly once API integration is added.
 
 Other scripts:
 - `npm run build` — production build

@@ -1,57 +1,185 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Culinary palette — warm terracotta + sage, parchment surfaces */
+  --background: #fbf6ee;
+  --foreground: #2b1f17;
+
+  --surface: #ffffff;
+  --surface-foreground: #2b1f17;
+  --surface-muted: #f3e9da;
+
+  --primary: #c1440e;
+  --primary-hover: #a63a0c;
+  --primary-foreground: #fff9f2;
+
+  --secondary: #5b7b5a;
+  --secondary-hover: #4a6549;
+  --secondary-foreground: #fff9f2;
+
+  --accent: #e3a72b;
+  --accent-foreground: #2b1f17;
+
+  --destructive: #9c3b2e;
+  --destructive-hover: #7f2f24;
+  --destructive-foreground: #fff9f2;
+
+  --muted: #efe4d3;
+  --muted-foreground: #6b5c4c;
+
+  --border: #e2d3ba;
+  --ring: #c1440e;
+
+  --font-heading: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-muted: var(--surface-muted);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-sans);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #201914;
+    --foreground: #f3e9da;
+
+    --surface: #2a2019;
+    --surface-foreground: #f3e9da;
+    --surface-muted: #362a21;
+
+    --primary: #e0682f;
+    --primary-hover: #ea7c47;
+    --primary-foreground: #201914;
+
+    --secondary: #82a37f;
+    --secondary-hover: #94b191;
+    --secondary-foreground: #17201a;
+
+    --accent: #f0bf55;
+    --accent-foreground: #201914;
+
+    --destructive: #d9695a;
+    --destructive-hover: #e37f71;
+    --destructive-foreground: #201914;
+
+    --muted: #362a21;
+    --muted-foreground: #c7b6a2;
+
+    --border: #45362a;
+    --ring: #e0682f;
   }
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
 }
 
-.menuLink {
-  @apply flex flex-auto gap-2;
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
 }
 
 button {
   cursor: pointer;
 }
 
-.createFormFields {
-  @apply border border-gray-900 dark:border-slate-100 rounded w-full p-2 mb-2;
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-.createFormNumberFields{
-  @apply border border-gray-900 dark:border-slate-100 rounded p-2 mb-2 w-1/2;
+.sr-only-focusable {
+  @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg;
+}
+
+.menuLink {
+  @apply flex flex-auto items-center gap-2;
+}
+
+.card {
+  @apply bg-surface text-surface-foreground border border-border rounded-2xl shadow-sm;
+}
+
+.field-label {
+  @apply block text-sm font-medium text-muted-foreground mb-1;
+}
+
+.createFormFields {
+  @apply border border-border bg-surface rounded-lg w-full p-2.5 mb-4 outline-none transition-colors focus:border-primary;
+}
+
+.createFormNumberFields {
+  @apply border border-border bg-surface rounded-lg p-2.5 mb-2 w-full outline-none transition-colors focus:border-primary;
 }
 
 .primaryButton {
-  @apply rounded-xl p-3 bg-blue-400 text-black;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-medium bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed;
 }
 
 .secondaryButton {
-  @apply bg-green-700 rounded p-2;
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium bg-secondary text-secondary-foreground transition-colors hover:bg-secondary-hover disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.ghostButton {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium border border-border bg-transparent transition-colors hover:bg-muted;
+}
+
+.dangerButton {
+  @apply inline-flex items-center justify-center rounded-lg p-2 text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground;
+}
+
+.chip {
+  @apply inline-flex items-center gap-1 bg-accent/25 text-accent-foreground border border-accent/40 px-2.5 py-1 rounded-full text-sm;
 }
 
 td input {
-  @apply border border-gray-900 dark:border-slate-100 rounded p-2 my-2 mx-auto w-3/4;
+  @apply border border-border bg-surface rounded-lg p-2 my-1 mx-auto w-full outline-none transition-colors focus:border-primary;
 }
 
 td select {
-  @apply border border-gray-900 dark:border-slate-100 rounded p-2.5;
+  @apply border border-border bg-surface rounded-lg p-2.5 outline-none transition-colors focus:border-primary;
 }
 
 td div {

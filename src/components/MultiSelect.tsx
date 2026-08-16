@@ -8,6 +8,7 @@ interface MultiSelectProps {
   selectedValues?: string[];
   onSelectionChange?: (values: string[]) => void;
   name?: string; // for form submission
+  id?: string;
 }
 
 export default function MultiSelect({
@@ -16,6 +17,7 @@ export default function MultiSelect({
   selectedValues = [],
   onSelectionChange,
   name,
+  id,
 }: MultiSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputValue, setInputValue] = useState("");
@@ -111,18 +113,15 @@ export default function MultiSelect({
 
       <div className="relative">
         {/* Selected tags display */}
-        <div 
-          className="createFormFields min-h-[42px] flex flex-wrap items-center gap-1 cursor-text"
+        <div
+          className="createFormFields mb-0 min-h-[42px] flex flex-wrap items-center gap-1.5 cursor-text"
           onClick={() => inputRef.current?.focus()}
         >
           {selected.length === 0 ? (
-            <span className="text-gray-400">{placeHolder}</span>
+            <span className="text-muted-foreground">{placeHolder}</span>
           ) : (
             selected.map((tag, index) => (
-              <span
-                key={index}
-                className="inline-flex items-center gap-1 bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm"
-              >
+              <span key={index} className="chip">
                 {tag}
                 <button
                   type="button"
@@ -130,7 +129,7 @@ export default function MultiSelect({
                     e.stopPropagation();
                     handleRemoveTag(tag);
                   }}
-                  className="ml-1 hover:bg-blue-200 rounded-full w-4 h-4 flex items-center justify-center text-xs"
+                  className="ml-1 flex h-4 w-4 items-center justify-center rounded-full text-xs hover:bg-accent/40"
                   aria-label={`Remove ${tag}`}
                 >
                   ×
@@ -138,11 +137,17 @@ export default function MultiSelect({
               </span>
             ))
           )}
-          
+
           {/* Input field */}
           <input
+            id={id}
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded={isOpen}
+            aria-autocomplete="list"
+            aria-controls={isOpen ? "multiselect-listbox" : undefined}
+            aria-label={selected.length === 0 ? placeHolder : "Add more tags"}
             value={inputValue}
             onChange={handleInputChange}
             onFocus={handleInputFocus}
@@ -154,38 +159,40 @@ export default function MultiSelect({
 
         {/* Dropdown with options */}
         {isOpen && (
-          <div className="mt-1 w-full border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
-            {availableOptions.length > 0 && (
-              <ul className="py-1">
-                {availableOptions.map((option, index) => (
-                  <li key={index}>
-                    <button
-                      type="button"
-                      className="w-full text-left px-4 py-2 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
-                      onClick={() => handleAddTag(option)}
-                    >
-                      {option}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            
+          <div
+            id="multiselect-listbox"
+            role="listbox"
+            className="card absolute z-10 mt-1 max-h-60 w-full overflow-auto py-1"
+          >
+            {availableOptions.length > 0 &&
+              availableOptions.map((option, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  className="w-full px-4 py-2 text-left hover:bg-muted focus:bg-muted focus:outline-none"
+                  onClick={() => handleAddTag(option)}
+                >
+                  {option}
+                </button>
+              ))}
+
             {/* Create new option button */}
             {canCreateNew && (
-              <div className="px-4 py-2 border-t border-gray-100">
+              <div className="border-t border-border px-4 py-2">
                 <button
                   type="button"
-                  className="w-full text-left text-blue-600 hover:text-blue-800 focus:outline-none font-medium"
+                  className="w-full text-left font-medium text-primary hover:text-primary-hover focus:outline-none"
                   onClick={() => handleAddTag(inputValue)}
                 >
-                  Create +
+                  Create &ldquo;{inputValue.trim()}&rdquo; +
                 </button>
               </div>
             )}
-            
+
             {availableOptions.length === 0 && !canCreateNew && (
-              <div className="px-4 py-2 text-gray-500">
+              <div className="px-4 py-2 text-muted-foreground">
                 No options available
               </div>
             )}
