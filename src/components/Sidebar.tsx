@@ -1,33 +1,40 @@
-const cuisines = [
-  "Italian",
-  "Mexican",
-  "Indian",
-  "Thai",
-  "Japanese",
-  "Mediterranean",
-  "American",
-  "French",
-];
+import Link from "next/link";
+import { CUISINES } from "@/lib/cuisines";
 
-export default function Sidebar() {
+interface SidebarProps {
+  activeCuisine?: string;
+}
+
+export default function Sidebar({ activeCuisine }: SidebarProps) {
   return (
     <aside className="card p-5 sm:p-6" aria-label="Recipe filters">
       <fieldset>
         <legend className="font-heading text-lg mb-3">Cuisines</legend>
         <div className="flex flex-col gap-2">
-          {cuisines.map((cuisine) => (
-            <label
+          <Link
+            href="/search"
+            className={`text-sm ${
+              !activeCuisine ? "font-medium text-primary" : "text-surface-foreground"
+            }`}
+          >
+            All cuisines
+          </Link>
+          {CUISINES.map((cuisine) => (
+            <Link
               key={cuisine}
-              className="flex items-center gap-2 text-sm text-surface-foreground"
+              href={
+                activeCuisine === cuisine
+                  ? "/search"
+                  : `/search?cuisine=${encodeURIComponent(cuisine)}`
+              }
+              className={`text-sm ${
+                activeCuisine === cuisine
+                  ? "font-medium text-primary"
+                  : "text-surface-foreground"
+              }`}
             >
-              <input
-                type="checkbox"
-                name="cuisine"
-                value={cuisine}
-                className="h-4 w-4 accent-primary"
-              />
               {cuisine}
-            </label>
+            </Link>
           ))}
         </div>
       </fieldset>

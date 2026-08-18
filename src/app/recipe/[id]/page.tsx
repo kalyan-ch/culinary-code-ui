@@ -1,5 +1,9 @@
 import Link from "next/link";
-import { TbToolsKitchen2 } from "react-icons/tb";
+import { notFound } from "next/navigation";
+import { FaClock, FaUsers } from "react-icons/fa";
+import DeleteRecipeButton from "@/components/DeleteRecipeButton";
+import { ApiError } from "@/lib/api/client";
+import { getRecipe } from "@/lib/api/recipes";
 
 export default async function ViewRecipe({
   params,
@@ -8,20 +12,91 @@ export default async function ViewRecipe({
 }) {
   const { id } = await params;
 
+  let recipe;
+  try {
+    recipe = await getRecipe(id);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      notFound();
+    }
+    throw err;
+  }
+
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-10 sm:py-14">
-      <div className="card flex flex-col items-center gap-3 p-10 text-center">
-        <TbToolsKitchen2 aria-hidden="true" className="text-4xl text-primary" />
-        <h1 className="font-heading text-2xl">Recipe coming soon</h1>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          We don&apos;t have the details for recipe{" "}
-          <span className="font-medium text-foreground">{id}</span> wired up
-          yet.
-        </p>
-        <Link href="/search" className="secondaryButton mt-2">
-          Back to recipes
-        </Link>
+    <div className="container mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-4xl">{recipe.title}</h1>
+          {recipe.description && (
+            <p className="mt-2 text-muted-foreground">{recipe.description}</p>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <Link href={`/recipe/${recipe.id}/edit`} className="secondaryButton">
+            Edit
+          </Link>
+          <DeleteRecipeButton recipeId={recipe.id} />
+        </div>
       </div>
+
+      <div className="mb-6 flex flex-wrap gap-4 text-sm text-muted-foreground">
+        {recipe.cuisine && <span className="chip">{recipe.cuisine}</span>}
+        {recipe.servings != null && (
+          <span className="flex items-center gap-1.5">
+            <FaUsers aria-hidden="true" />
+            {recipe.servings} servings
+          </span>
+        )}
+        {(recipe.prepTimeMinutes != null || recipe.cookTimeMinutes != null) && (
+          <span className="flex items-center gap-1.5">
+            <FaClock aria-hidden="true" />
+            {[
+              recipe.prepTimeMinutes != null && `${recipe.prepTimeMinutes} min prep`,
+              recipe.cookTimeMinutes != null && `${recipe.cookTimeMinutes} min cook`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        )}
+      </div>
+
+      {recipe.ingredients.length > 0 && (
+        <div className="card mb-6 p-5 sm:p-6">
+          <h2 className="font-heading text-xl mb-4">Ingredients</h2>
+          <ul className="flex flex-col gap-2">
+            {recipe.ingredients.map((ingredient) => (
+              <li key={ingredient.id} className="text-sm">
+                <span className="font-medium">
+                  {ingredient.quantity ?? ""} {ingredient.unit ?? ""}
+                </span>{" "}
+                {ingredient.name}
+                {ingredient.notes && (
+                  <span className="text-muted-foreground"> — {ingredient.notes}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {recipe.steps.length > 0 && (
+        <div className="card mb-6 p-5 sm:p-6">
+          <h2 className="font-heading text-xl mb-4">Steps</h2>
+          <ol className="flex flex-col gap-3">
+            {recipe.steps.map((step) => (
+              <li key={step.stepNumber} className="flex gap-3 text-sm">
+                <span className="font-heading text-primary">{step.stepNumber}.</span>
+                <span>
+                  {step.instruction}
+                  {step.timerMinutes != null && (
+                    <span className="text-muted-foreground"> ({step.timerMinutes} min)</span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }

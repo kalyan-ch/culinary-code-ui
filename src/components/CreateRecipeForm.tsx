@@ -1,69 +1,161 @@
 "use client";
 
-import IngredientTable from "./IngredientTable";
-import MultiSelect from "./MultiSelect";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import IngredientTable, { IngredientRow, newIngredientRow } from "./IngredientTable";
+import StepsList, { StepRow, newStepRow } from "./StepsList";
+import { ApiError } from "@/lib/api/client";
+import { createRecipe, updateRecipe } from "@/lib/api/recipes";
+import type { RecipeDetailDTO } from "@/lib/api/types";
+import { CUISINES } from "@/lib/cuisines";
+import { PLACEHOLDER_USER_ID } from "@/lib/constants";
 
-export default function CreateRecipeForm() {
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+interface CreateRecipeFormProps {
+  mode?: "create" | "edit";
+  recipeId?: string;
+  initial?: RecipeDetailDTO;
+}
+
+function toIngredientRows(recipe?: RecipeDetailDTO): IngredientRow[] {
+  if (!recipe?.ingredients.length) return [newIngredientRow()];
+  return recipe.ingredients.map((ingredient) => ({
+    key: crypto.randomUUID(),
+    ...ingredient,
+  }));
+}
+
+function toStepRows(recipe?: RecipeDetailDTO): StepRow[] {
+  if (!recipe?.steps.length) return [newStepRow()];
+  return recipe.steps.map((step) => ({ key: crypto.randomUUID(), ...step }));
+}
+
+export default function CreateRecipeForm({
+  mode = "create",
+  recipeId,
+  initial,
+}: CreateRecipeFormProps) {
+  const router = useRouter();
+
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [prepTimeMinutes, setPrepTimeMinutes] = useState<number | "">(
+    initial?.prepTimeMinutes ?? ""
+  );
+  const [cookTimeMinutes, setCookTimeMinutes] = useState<number | "">(
+    initial?.cookTimeMinutes ?? ""
+  );
+  const [servings, setServings] = useState<number | "">(initial?.servings ?? "");
+  const [cuisine, setCuisine] = useState(initial?.cuisine ?? "");
+  const [ingredients, setIngredients] = useState<IngredientRow[]>(() =>
+    toIngredientRows(initial)
+  );
+  const [steps, setSteps] = useState<StepRow[]>(() => toStepRows(initial));
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    console.log(formData.get("cookTime"));
+    setSubmitting(true);
+    setErrorMessage(null);
+    setFieldErrors({});
+
+    const payload = {
+      title,
+      description: description || undefined,
+      prepTimeMinutes: prepTimeMinutes === "" ? undefined : prepTimeMinutes,
+      cookTimeMinutes: cookTimeMinutes === "" ? undefined : cookTimeMinutes,
+      servings: servings === "" ? undefined : servings,
+      cuisine: cuisine || undefined,
+      ingredients: ingredients
+        .filter((row) => row.name.trim() !== "")
+        .map((row) => ({
+          name: row.name,
+          unit: row.unit,
+          notes: row.notes,
+          quantity: row.quantity,
+        })),
+      steps: steps
+        .filter((row) => row.instruction.trim() !== "")
+        .map((row, index) => ({
+          instruction: row.instruction,
+          timerMinutes: row.timerMinutes,
+          stepNumber: index + 1,
+        })),
+    };
+
+    try {
+      const saved =
+        mode === "edit" && recipeId
+          ? await updateRecipe(recipeId, payload)
+          : await createRecipe({ ...payload, userId: PLACEHOLDER_USER_ID });
+      router.push(`/recipe/${saved.id}`);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setErrorMessage(err.message);
+        setFieldErrors(err.errors ?? {});
+      } else {
+        setErrorMessage("Something went wrong. Please try again.");
+      }
+      setSubmitting(false);
+    }
   };
 
-  const tags = [
-    "dinner",
-    "breakfast",
-    "rice dish",
-    "noodle dish",
-    "lunch",
-    "high protein",
-  ];
-
   return (
-    <form name="createForm" method="post" onSubmit={handleSubmit}>
+    <form name="createForm" onSubmit={handleSubmit}>
+      {errorMessage && (
+        <div className="card mb-6 border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive" role="alert">
+          {errorMessage}
+        </div>
+      )}
+
       <div className="card mb-6 p-5 sm:p-6">
         <h2 className="font-heading text-xl mb-4">Basic info</h2>
 
-        <label htmlFor="recipeName" className="field-label">
+        <label htmlFor="title" className="field-label">
           Recipe name
         </label>
         <input
-          id="recipeName"
-          name="recipeName"
+          id="title"
           placeholder="e.g. Grandma's Sunday Sauce"
           type="text"
           className="createFormFields"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
         />
+        {fieldErrors.title && (
+          <p className="mb-4 -mt-3 text-sm text-destructive">{fieldErrors.title}</p>
+        )}
 
         <label htmlFor="description" className="field-label">
           Description
         </label>
         <textarea
           id="description"
-          name="description"
           placeholder="A short description of the dish"
           className="createFormFields"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
         />
 
-        <label htmlFor="preparation" className="field-label">
-          Preparation steps
+        <label htmlFor="cuisine" className="field-label">
+          Cuisine
         </label>
-        <textarea
-          id="preparation"
-          name="preparation"
-          placeholder="What to prep before cooking"
+        <select
+          id="cuisine"
           className="createFormFields"
-        />
-
-        <label htmlFor="method" className="field-label">
-          Cooking instructions
-        </label>
-        <textarea
-          id="method"
-          name="method"
-          placeholder="Step-by-step cooking method"
-          className="createFormFields"
-        />
+          value={cuisine}
+          onChange={(e) => setCuisine(e.target.value)}
+        >
+          <option value="">Select a cuisine</option>
+          {CUISINES.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="card mb-6 p-5 sm:p-6">
@@ -75,11 +167,14 @@ export default function CreateRecipeForm() {
             </label>
             <input
               id="prepTime"
-              name="prepTime"
               placeholder="15"
               type="number"
               min={0}
               className="createFormNumberFields"
+              value={prepTimeMinutes}
+              onChange={(e) =>
+                setPrepTimeMinutes(e.target.value === "" ? "" : Number(e.target.value))
+              }
             />
           </div>
           <div>
@@ -88,11 +183,14 @@ export default function CreateRecipeForm() {
             </label>
             <input
               id="cookTime"
-              name="cookTime"
               placeholder="30"
               type="number"
               min={0}
               className="createFormNumberFields"
+              value={cookTimeMinutes}
+              onChange={(e) =>
+                setCookTimeMinutes(e.target.value === "" ? "" : Number(e.target.value))
+              }
             />
           </div>
           <div>
@@ -101,45 +199,30 @@ export default function CreateRecipeForm() {
             </label>
             <input
               id="servings"
-              name="servings"
               placeholder="4"
               type="number"
-              min={0}
+              min={1}
               className="createFormNumberFields"
+              value={servings}
+              onChange={(e) =>
+                setServings(e.target.value === "" ? "" : Number(e.target.value))
+              }
             />
           </div>
         </div>
-
-        <label htmlFor="notes" className="field-label mt-4">
-          Additional notes
-        </label>
-        <textarea
-          id="notes"
-          name="notes"
-          placeholder="Substitutions, storage tips, anything else"
-          className="createFormFields mb-0"
-        />
       </div>
 
       <div className="card mb-6 p-5 sm:p-6">
-        <IngredientTable />
+        <IngredientTable ingredients={ingredients} onChange={setIngredients} />
       </div>
 
       <div className="card mb-6 p-5 sm:p-6">
-        <label htmlFor="cuisines-input" className="field-label">
-          Tags
-        </label>
-        <MultiSelect
-          id="cuisines-input"
-          options={tags}
-          placeHolder="Add tags like dinner, high protein..."
-          name="cuisines"
-        />
+        <StepsList steps={steps} onChange={setSteps} />
       </div>
 
       <div className="flex justify-end">
-        <button type="submit" className="primaryButton">
-          Save Recipe
+        <button type="submit" className="primaryButton" disabled={submitting}>
+          {submitting ? "Saving..." : "Save Recipe"}
         </button>
       </div>
     </form>

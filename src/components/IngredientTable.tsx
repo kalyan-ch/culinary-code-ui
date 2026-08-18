@@ -1,128 +1,87 @@
 "use client";
 
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent } from "react";
 import { FaPlus, FaTrash } from "react-icons/fa";
+import type { IngredientDTO } from "@/lib/api/types";
 
-export default function IngredientTable() {
-  const [ingredients, setIngredients] = useState([
-    {
-      id: 1,
-      ingredientName: "",
-      quantity: 0,
-      unit: "",
-      notes: "",
-    },
-  ]);
+export interface IngredientRow extends IngredientDTO {
+  key: string;
+}
 
-  const selectOptions = [
-    "",
-    "grams",
-    "ounces",
-    "fluid ounces",
-    "kilograms",
-    "millilitres",
-    "litres",
-    "gallons",
-    "tbsp",
-    "tsp",
-    "cup",
-  ];
+interface IngredientTableProps {
+  ingredients: IngredientRow[];
+  onChange: (ingredients: IngredientRow[]) => void;
+}
 
-  const renderedOpts = selectOptions.map((opt, i) => (
-    <option key={i}>{opt}</option>
+const UNIT_OPTIONS = [
+  "",
+  "g",
+  "kg",
+  "ml",
+  "l",
+  "tbsp",
+  "tsp",
+  "cup",
+  "oz",
+  "fl oz",
+  "each",
+  "clove",
+];
+
+export function newIngredientRow(): IngredientRow {
+  return { key: crypto.randomUUID(), name: "", quantity: undefined, unit: "", notes: "" };
+}
+
+export default function IngredientTable({ ingredients, onChange }: IngredientTableProps) {
+  const renderedOpts = UNIT_OPTIONS.map((opt) => (
+    <option key={opt} value={opt}>
+      {opt}
+    </option>
   ));
 
   const addTableRow = () => {
-    let newId = 1;
-    if (ingredients.length !== 0) {
-      newId = ingredients[ingredients.length - 1].id + 1;
-    }
-
-    setIngredients([
-      ...ingredients,
-      {
-        id: newId,
-        ingredientName: "",
-        quantity: 0,
-        unit: "",
-        notes: "",
-      },
-    ]);
+    onChange([...ingredients, newIngredientRow()]);
   };
 
-  const handleSelectChange = (
-    e: ChangeEvent<HTMLSelectElement>,
-    id: number
-  ) => {
-    setIngredients((ingredients) =>
-      ingredients.map((row) =>
-        row.id === id ? { ...row, unit: e.target.value } : row
-      )
-    );
+  const updateRow = (key: string, patch: Partial<IngredientRow>) => {
+    onChange(ingredients.map((row) => (row.key === key ? { ...row, ...patch } : row)));
   };
 
-  const handleIngNameChange = (
-    e: ChangeEvent<HTMLInputElement>,
-    id: number
-  ) => {
-    setIngredients((ingredients) =>
-      ingredients.map((row) =>
-        row.id === id ? { ...row, ingredientName: e.target.value } : row
-      )
-    );
+  const deleteRow = (key: string) => {
+    onChange(ingredients.filter((row) => row.key !== key));
   };
 
-  const handleQuantityChange = (
-    e: ChangeEvent<HTMLInputElement>,
-    id: number
-  ) => {
-    setIngredients((ingredients) =>
-      ingredients.map((row) =>
-        row.id === id ? { ...row, quantity: parseFloat(e.target.value) } : row
-      )
-    );
-  };
-
-  const handleNotesChange = (e: ChangeEvent<HTMLInputElement>, id: number) => {
-    setIngredients((ingredients) =>
-      ingredients.map((row) =>
-        row.id === id ? { ...row, notes: e.target.value } : row
-      )
-    );
-  };
-
-  const deleteRow = (id: number) => {
-    const deletedIngredients = ingredients.filter((row) => row.id != id);
-    setIngredients(deletedIngredients);
+  const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, key: string) => {
+    const value = e.target.value;
+    updateRow(key, { quantity: value === "" ? undefined : parseFloat(value) });
   };
 
   const renderedRows = ingredients.map((row, index) => (
-    <tr key={row.id} className="border-b border-border last:border-0">
+    <tr key={row.key} className="border-b border-border last:border-0">
       <td className="px-2 py-2 text-center text-muted-foreground">
         {index + 1}
       </td>
       <td>
         <div>
           <input
-            name={`ingredientName${index}`}
             type="text"
             placeholder="Ingredient Name"
             aria-label={`Ingredient ${index + 1} name`}
-            value={row.ingredientName}
-            onChange={(e) => handleIngNameChange(e, row.id)}
+            value={row.name}
+            onChange={(e) => updateRow(row.key, { name: e.target.value })}
           />
         </div>
       </td>
       <td>
         <div>
           <input
-            name={`quantity${index}`}
             type="number"
             min={0}
+            step="any"
             placeholder="Quantity"
             aria-label={`Ingredient ${index + 1} quantity`}
-            value={row.quantity}
-            onChange={(e) => handleQuantityChange(e, row.id)}
+            value={row.quantity ?? ""}
+            onChange={(e) => handleQuantityChange(e, row.key)}
           />
         </div>
       </td>
@@ -130,8 +89,8 @@ export default function IngredientTable() {
         <div>
           <select
             aria-label={`Ingredient ${index + 1} unit`}
-            value={row.unit}
-            onChange={(e) => handleSelectChange(e, row.id)}
+            value={row.unit ?? ""}
+            onChange={(e) => updateRow(row.key, { unit: e.target.value })}
           >
             {renderedOpts}
           </select>
@@ -140,12 +99,11 @@ export default function IngredientTable() {
       <td>
         <div>
           <input
-            name={`notes${index}`}
             type="text"
-            value={row.notes}
+            value={row.notes ?? ""}
             placeholder="Notes"
             aria-label={`Ingredient ${index + 1} notes`}
-            onChange={(e) => handleNotesChange(e, row.id)}
+            onChange={(e) => updateRow(row.key, { notes: e.target.value })}
           />
         </div>
       </td>
@@ -154,7 +112,7 @@ export default function IngredientTable() {
           type="button"
           className="dangerButton"
           aria-label={`Remove ingredient ${index + 1}`}
-          onClick={() => deleteRow(row.id)}
+          onClick={() => deleteRow(row.key)}
         >
           <FaTrash aria-hidden="true" />
         </button>
