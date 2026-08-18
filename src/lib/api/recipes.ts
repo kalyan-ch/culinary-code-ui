@@ -9,6 +9,7 @@ import type {
 
 export interface ListRecipesParams {
   cuisine?: string;
+  tag?: string;
   userId?: string;
   page?: number;
   size?: number;
@@ -17,6 +18,7 @@ export interface ListRecipesParams {
 export function listRecipes(params: ListRecipesParams = {}) {
   const query = new URLSearchParams();
   if (params.cuisine) query.set("cuisine", params.cuisine);
+  if (params.tag) query.set("tag", params.tag);
   if (params.userId) query.set("userId", params.userId);
   query.set("page", String(params.page ?? 0));
   query.set("size", String(params.size ?? 12));

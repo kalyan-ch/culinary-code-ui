@@ -3,18 +3,19 @@ import Sidebar from "@/components/Sidebar";
 import { listRecipes } from "@/lib/api/recipes";
 
 interface SearchPageProps {
-  searchParams: Promise<{ cuisine?: string; page?: string }>;
+  searchParams: Promise<{ cuisine?: string; tag?: string; page?: string }>;
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const { cuisine, page } = await searchParams;
+  const { cuisine, tag, page } = await searchParams;
   const pageNumber = page ? Number(page) : 0;
 
-  const result = await listRecipes({ cuisine, page: pageNumber, size: 12 });
+  const result = await listRecipes({ cuisine, tag, page: pageNumber, size: 12 });
 
   const pageLink = (targetPage: number) => {
     const query = new URLSearchParams();
     if (cuisine) query.set("cuisine", cuisine);
+    if (tag) query.set("tag", tag);
     query.set("page", String(targetPage));
     return `/search?${query.toString()}`;
   };
@@ -24,7 +25,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <h1 className="font-heading text-4xl mb-6">Find a Recipe</h1>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
-        <Sidebar activeCuisine={cuisine} />
+        <Sidebar activeCuisine={cuisine} activeTag={tag} />
 
         <div>
           {result.content.length === 0 ? (
@@ -47,7 +48,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     className="card flex flex-col gap-2 p-5 transition-transform hover:-translate-y-0.5 hover:shadow-md"
                   >
                     <h2 className="font-heading text-lg">{recipe.title}</h2>
-                    {recipe.cuisine && <span className="chip w-fit">{recipe.cuisine}</span>}
+                    <div className="flex flex-wrap gap-1.5">
+                      {recipe.cuisine && <span className="chip w-fit">{recipe.cuisine}</span>}
+                      {recipe.tags.map((t) => (
+                        <span key={t} className="chip w-fit">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
                     {recipe.description && (
                       <p className="line-clamp-2 text-sm text-muted-foreground">
                         {recipe.description}

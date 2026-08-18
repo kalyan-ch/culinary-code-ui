@@ -60,6 +60,16 @@ export default async function ViewRecipe({
         )}
       </div>
 
+      {recipe.tags.length > 0 && (
+        <div className="mb-6 flex flex-wrap gap-2">
+          {recipe.tags.map((tag) => (
+            <Link key={tag} href={`/search?tag=${encodeURIComponent(tag)}`} className="chip">
+              {tag}
+            </Link>
+          ))}
+        </div>
+      )}
+
       {recipe.ingredients.length > 0 && (
         <div className="card mb-6 p-5 sm:p-6">
           <h2 className="font-heading text-xl mb-4">Ingredients</h2>

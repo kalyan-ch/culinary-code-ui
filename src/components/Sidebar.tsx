@@ -1,18 +1,30 @@
 import Link from "next/link";
 import { CUISINES } from "@/lib/cuisines";
+import { getTags } from "@/lib/api/tags";
 
 interface SidebarProps {
   activeCuisine?: string;
+  activeTag?: string;
 }
 
-export default function Sidebar({ activeCuisine }: SidebarProps) {
+function buildHref(cuisine?: string, tag?: string) {
+  const query = new URLSearchParams();
+  if (cuisine) query.set("cuisine", cuisine);
+  if (tag) query.set("tag", tag);
+  const qs = query.toString();
+  return qs ? `/search?${qs}` : "/search";
+}
+
+export default async function Sidebar({ activeCuisine, activeTag }: SidebarProps) {
+  const tags = await getTags();
+
   return (
     <aside className="card p-5 sm:p-6" aria-label="Recipe filters">
-      <fieldset>
+      <fieldset className="mb-6">
         <legend className="font-heading text-lg mb-3">Cuisines</legend>
         <div className="flex flex-col gap-2">
           <Link
-            href="/search"
+            href={buildHref(undefined, activeTag)}
             className={`text-sm ${
               !activeCuisine ? "font-medium text-primary" : "text-surface-foreground"
             }`}
@@ -22,11 +34,7 @@ export default function Sidebar({ activeCuisine }: SidebarProps) {
           {CUISINES.map((cuisine) => (
             <Link
               key={cuisine}
-              href={
-                activeCuisine === cuisine
-                  ? "/search"
-                  : `/search?cuisine=${encodeURIComponent(cuisine)}`
-              }
+              href={buildHref(activeCuisine === cuisine ? undefined : cuisine, activeTag)}
               className={`text-sm ${
                 activeCuisine === cuisine
                   ? "font-medium text-primary"
@@ -38,6 +46,25 @@ export default function Sidebar({ activeCuisine }: SidebarProps) {
           ))}
         </div>
       </fieldset>
+
+      {tags.length > 0 && (
+        <fieldset>
+          <legend className="font-heading text-lg mb-3">Tags</legend>
+          <div className="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <Link
+                key={tag.id}
+                href={buildHref(activeCuisine, activeTag === tag.name ? undefined : tag.name)}
+                className={`chip ${
+                  activeTag === tag.name ? "border-primary bg-primary/20" : ""
+                }`}
+              >
+                {tag.name}
+              </Link>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </aside>
   );
 }

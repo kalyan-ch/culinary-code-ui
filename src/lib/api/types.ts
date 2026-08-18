@@ -12,11 +12,17 @@ export interface RecipeStepDTO {
   timerMinutes?: number;
 }
 
+export interface TagDTO {
+  id: string;
+  name: string;
+}
+
 export interface RecipeDTO {
   id: string;
   title: string;
   description?: string;
   cuisine?: string;
+  tags: string[];
 }
 
 export interface RecipeDetailDTO {
@@ -30,6 +36,7 @@ export interface RecipeDetailDTO {
   cuisine?: string;
   ingredients: IngredientDTO[];
   steps: RecipeStepDTO[];
+  tags: string[];
 }
 
 export interface RecipeCreateRequest {
@@ -41,6 +48,7 @@ export interface RecipeCreateRequest {
   userId: string;
   ingredients: IngredientDTO[];
   steps: RecipeStepDTO[];
+  tags: string[];
   cuisine?: string;
   imageUrl?: string;
 }

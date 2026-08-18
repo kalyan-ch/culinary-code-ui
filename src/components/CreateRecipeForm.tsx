@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import IngredientTable, { IngredientRow, newIngredientRow } from "./IngredientTable";
+import MultiSelect from "./MultiSelect";
 import StepsList, { StepRow, newStepRow } from "./StepsList";
 import { ApiError } from "@/lib/api/client";
 import { createRecipe, updateRecipe } from "@/lib/api/recipes";
+import { getTags } from "@/lib/api/tags";
 import type { RecipeDetailDTO } from "@/lib/api/types";
 import { CUISINES } from "@/lib/cuisines";
 import { PLACEHOLDER_USER_ID } from "@/lib/constants";
@@ -50,10 +52,18 @@ export default function CreateRecipeForm({
     toIngredientRows(initial)
   );
   const [steps, setSteps] = useState<StepRow[]>(() => toStepRows(initial));
+  const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
+  const [availableTags, setAvailableTags] = useState<string[]>([]);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    getTags()
+      .then((fetched) => setAvailableTags(fetched.map((tag) => tag.name)))
+      .catch(() => setAvailableTags([]));
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -83,6 +93,7 @@ export default function CreateRecipeForm({
           timerMinutes: row.timerMinutes,
           stepNumber: index + 1,
         })),
+      tags,
     };
 
     try {
@@ -218,6 +229,19 @@ export default function CreateRecipeForm({
 
       <div className="card mb-6 p-5 sm:p-6">
         <StepsList steps={steps} onChange={setSteps} />
+      </div>
+
+      <div className="card mb-6 p-5 sm:p-6">
+        <label htmlFor="tags-input" className="field-label">
+          Tags
+        </label>
+        <MultiSelect
+          id="tags-input"
+          options={availableTags}
+          placeHolder="Add tags like quick, vegetarian..."
+          selectedValues={tags}
+          onSelectionChange={setTags}
+        />
       </div>
 
       <div className="flex justify-end">
