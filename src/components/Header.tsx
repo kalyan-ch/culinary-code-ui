@@ -13,6 +13,7 @@ import {
 import { FaX } from "react-icons/fa6";
 import { MdLocalGroceryStore } from "react-icons/md";
 import { TbChefHat } from "react-icons/tb";
+import { useSession } from "@/lib/session";
 
 const menuItems = [
   { icon: <FaPlus aria-hidden="true" />, title: "Create", path: "/recipe/create" },
@@ -25,6 +26,27 @@ const menuItems = [
     path: "/meal-plan/grocery-list",
   },
 ];
+
+function AuthControls() {
+  const { user, loading, logout } = useSession();
+
+  if (loading) return null;
+
+  return user ? (
+    <div className="flex items-center gap-3">
+      <span className="text-sm font-medium text-surface-foreground">
+        {user.displayName}
+      </span>
+      <button type="button" className="ghostButton px-3 py-1.5 text-sm" onClick={logout}>
+        Sign out
+      </button>
+    </div>
+  ) : (
+    <Link href="/login" className="ghostButton px-3 py-1.5 text-sm">
+      Sign in
+    </Link>
+  );
+}
 
 export default function Header() {
   const [showMenu, setShowMenu] = useState(false);
@@ -45,26 +67,29 @@ export default function Header() {
           Culinary Code
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {menuItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  href={item.path}
-                  aria-current={isActive(item.path) ? "page" : undefined}
-                  className={`menuLink rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted ${
-                    isActive(item.path)
-                      ? "text-primary"
-                      : "text-surface-foreground"
-                  }`}
-                >
-                  <span className="mt-0.5">{item.icon}</span>
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="hidden items-center gap-3 md:flex">
+          <nav aria-label="Primary">
+            <ul className="flex items-center gap-1">
+              {menuItems.map((item) => (
+                <li key={item.path}>
+                  <Link
+                    href={item.path}
+                    aria-current={isActive(item.path) ? "page" : undefined}
+                    className={`menuLink rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted ${
+                      isActive(item.path)
+                        ? "text-primary"
+                        : "text-surface-foreground"
+                    }`}
+                  >
+                    <span className="mt-0.5">{item.icon}</span>
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <AuthControls />
+        </div>
 
         <button
           type="button"
@@ -102,6 +127,9 @@ export default function Header() {
               </li>
             ))}
           </ul>
+          <div className="border-t border-border px-4 py-3">
+            <AuthControls />
+          </div>
         </nav>
       )}
     </header>

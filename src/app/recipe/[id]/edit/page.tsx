@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import CreateRecipeForm from "@/components/CreateRecipeForm";
 import { ApiError } from "@/lib/api/client";
 import { getRecipe } from "@/lib/api/recipes";
@@ -14,10 +14,18 @@ export default async function EditRecipePage({
   try {
     recipe = await getRecipe(id);
   } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      redirect("/login");
+    }
     if (err instanceof ApiError && err.status === 404) {
       notFound();
     }
     throw err;
+  }
+
+  // Someone else's recipe is readable but not editable — the API would 403 on save.
+  if (!recipe.owned) {
+    notFound();
   }
 
   return (

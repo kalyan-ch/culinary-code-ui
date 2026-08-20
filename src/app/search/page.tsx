@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Sidebar from "@/components/Sidebar";
+import { ApiError } from "@/lib/api/client";
 import { listRecipes } from "@/lib/api/recipes";
 
 interface SearchPageProps {
@@ -10,7 +12,15 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { cuisine, tag, page } = await searchParams;
   const pageNumber = page ? Number(page) : 0;
 
-  const result = await listRecipes({ cuisine, tag, page: pageNumber, size: 12 });
+  let result;
+  try {
+    result = await listRecipes({ cuisine, tag, page: pageNumber, size: 12 });
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      redirect("/login");
+    }
+    throw err;
+  }
 
   const pageLink = (targetPage: number) => {
     const query = new URLSearchParams();
