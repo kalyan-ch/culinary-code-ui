@@ -31,56 +31,84 @@ export default function StepsList({ steps, onChange }: StepsListProps) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 className="font-heading text-xl">Steps</h2>
-        <button
-          type="button"
-          className="secondaryButton"
-          aria-label="Add step"
-          onClick={addStep}
-        >
-          <FaPlus aria-hidden="true" />
-          Add
-        </button>
-      </div>
+      <h2 className="font-heading text-xl mb-4">Steps</h2>
 
-      <div className="flex flex-col gap-3">
-        {steps.map((step, index) => (
-          <div key={step.key} className="flex items-start gap-3">
-            <span className="mt-2.5 w-6 shrink-0 text-center text-muted-foreground">
-              {index + 1}
-            </span>
-            <textarea
-              placeholder={`Describe step ${index + 1}`}
-              aria-label={`Step ${index + 1} instruction`}
-              className="createFormFields mb-0 flex-1"
-              value={step.instruction}
-              onChange={(e) => updateStep(step.key, { instruction: e.target.value })}
-            />
-            <input
-              type="number"
-              min={0}
-              placeholder="min"
-              aria-label={`Step ${index + 1} timer in minutes`}
-              className="createFormNumberFields mb-0 w-20 shrink-0"
-              value={step.timerMinutes ?? ""}
-              onChange={(e) =>
-                updateStep(step.key, {
-                  timerMinutes: e.target.value === "" ? undefined : parseInt(e.target.value, 10),
-                })
-              }
-            />
-            <button
-              type="button"
-              className="dangerButton mt-1"
-              aria-label={`Remove step ${index + 1}`}
-              onClick={() => deleteStep(step.key)}
+      {steps.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          No steps yet. Add the first one to get cooking.
+        </p>
+      ) : (
+        <ol className="flex flex-col gap-3">
+          {steps.map((step, index) => (
+            <li
+              key={step.key}
+              className="rounded-xl border border-border bg-surface-muted/50 p-3 sm:p-4"
             >
-              <FaTrash aria-hidden="true" />
-            </button>
-          </div>
-        ))}
-      </div>
+              <div className="flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-medium text-primary"
+                >
+                  {index + 1}
+                </span>
+
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <textarea
+                    rows={2}
+                    placeholder={`Describe step ${index + 1}`}
+                    aria-label={`Step ${index + 1} instruction`}
+                    className="createFormFields mb-0 min-h-[76px] resize-y"
+                    value={step.instruction}
+                    onChange={(e) => updateStep(step.key, { instruction: e.target.value })}
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      htmlFor={`step-timer-${step.key}`}
+                      className="text-sm text-muted-foreground"
+                    >
+                      Timer
+                    </label>
+                    <input
+                      id={`step-timer-${step.key}`}
+                      type="number"
+                      min={0}
+                      placeholder="0"
+                      className="createFormNumberFields mb-0 w-20 py-1.5 text-sm"
+                      value={step.timerMinutes ?? ""}
+                      onChange={(e) =>
+                        updateStep(step.key, {
+                          timerMinutes:
+                            e.target.value === "" ? undefined : parseInt(e.target.value, 10),
+                        })
+                      }
+                    />
+                    <span className="text-sm text-muted-foreground">min (optional)</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="dangerButton shrink-0"
+                  aria-label={`Remove step ${index + 1}`}
+                  onClick={() => deleteStep(step.key)}
+                >
+                  <FaTrash aria-hidden="true" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      <button
+        type="button"
+        className="secondaryButton mt-3"
+        aria-label="Add step"
+        onClick={addStep}
+      >
+        <FaPlus aria-hidden="true" />
+        Add step
+      </button>
     </div>
   );
 }
