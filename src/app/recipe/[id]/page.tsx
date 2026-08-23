@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { FaClock, FaUsers } from "react-icons/fa";
 import DeleteRecipeButton from "@/components/DeleteRecipeButton";
 import { ApiError } from "@/lib/api/client";
@@ -16,10 +16,7 @@ export default async function ViewRecipe({
   try {
     recipe = await getRecipe(id);
   } catch (err) {
-    if (err instanceof ApiError && err.status === 401) {
-      // The cookie was there (middleware let us past) but the session has expired.
-      redirect("/login");
-    }
+    // Anything the viewer may not see comes back as 404, signed in or not.
     if (err instanceof ApiError && err.status === 404) {
       notFound();
     }

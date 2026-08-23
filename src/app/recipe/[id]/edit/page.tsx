@@ -2,12 +2,14 @@ import { notFound, redirect } from "next/navigation";
 import CreateRecipeForm from "@/components/CreateRecipeForm";
 import { ApiError } from "@/lib/api/client";
 import { getRecipe } from "@/lib/api/recipes";
+import { requireUser } from "@/lib/requireUser";
 
 export default async function EditRecipePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireUser();
   const { id } = await params;
 
   let recipe;
