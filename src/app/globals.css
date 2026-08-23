@@ -99,89 +99,85 @@
   }
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
-}
+@layer components {
+  .sr-only-focusable {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg;
+  }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-}
+  .menuLink {
+    @apply flex flex-auto items-center gap-2;
+  }
 
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-heading);
-}
+  .card {
+    @apply bg-surface text-surface-foreground border border-border rounded-2xl shadow-sm;
+  }
 
-button {
-  cursor: pointer;
-}
+  .field-label {
+    @apply block text-sm font-medium text-muted-foreground mb-1;
+  }
 
-:focus-visible {
-  outline: 3px solid var(--ring);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
+  .createFormFields {
+    @apply border border-border bg-surface rounded-lg w-full p-2.5 mb-4 outline-none transition-colors focus:border-primary;
+  }
 
-.sr-only-focusable {
-  @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg;
-}
+  .createFormNumberFields {
+    @apply border border-border bg-surface rounded-lg p-2.5 mb-2 w-full outline-none transition-colors focus:border-primary;
+  }
 
-.menuLink {
-  @apply flex flex-auto items-center gap-2;
-}
+  .primaryButton {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-medium bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed;
+  }
 
-.card {
-  @apply bg-surface text-surface-foreground border border-border rounded-2xl shadow-sm;
-}
+  .secondaryButton {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium bg-secondary text-secondary-foreground transition-colors hover:bg-secondary-hover disabled:opacity-50 disabled:cursor-not-allowed;
+  }
 
-.field-label {
-  @apply block text-sm font-medium text-muted-foreground mb-1;
-}
+  .ghostButton {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium border border-border bg-transparent transition-colors hover:bg-muted;
+  }
 
-.createFormFields {
-  @apply border border-border bg-surface rounded-lg w-full p-2.5 mb-4 outline-none transition-colors focus:border-primary;
-}
+  .dangerButton {
+    @apply inline-flex items-center justify-center rounded-lg p-2 text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground;
+  }
 
-.createFormNumberFields {
-  @apply border border-border bg-surface rounded-lg p-2.5 mb-2 w-full outline-none transition-colors focus:border-primary;
-}
+  .chip {
+    @apply inline-flex items-center gap-1 bg-accent/25 text-accent-foreground border border-accent/40 px-2.5 py-1 rounded-full text-sm;
+  }
 
-.primaryButton {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-medium bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed;
-}
-
-.secondaryButton {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium bg-secondary text-secondary-foreground transition-colors hover:bg-secondary-hover disabled:opacity-50 disabled:cursor-not-allowed;
-}
-
-.ghostButton {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-medium border border-border bg-transparent transition-colors hover:bg-muted;
-}
-
-.dangerButton {
-  @apply inline-flex items-center justify-center rounded-lg p-2 text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground;
-}
-
-.chip {
-  @apply inline-flex items-center gap-1 bg-accent/25 text-accent-foreground border border-accent/40 px-2.5 py-1 rounded-full text-sm;
-}
-
-td input {
-  @apply border border-border bg-surface rounded-lg p-2 my-1 mx-auto w-full outline-none transition-colors focus:border-primary;
-}
-
-td select {
-  @apply border border-border bg-surface rounded-lg p-2.5 outline-none transition-colors focus:border-primary;
-}
-
-td div {
-  @apply flex items-center justify-center;
+  .tableField {
+    @apply w-full rounded-lg border border-border bg-surface px-2.5 py-2 outline-none transition-colors focus:border-primary;
+  }
 }

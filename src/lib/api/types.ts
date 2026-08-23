@@ -23,6 +23,8 @@ export interface RecipeDTO {
   description?: string;
   cuisine?: string;
   tags: string[];
+  published: boolean;
+  owned: boolean;
 }
 
 export interface RecipeDetailDTO {
@@ -32,11 +34,12 @@ export interface RecipeDetailDTO {
   cookTimeMinutes?: number;
   prepTimeMinutes?: number;
   servings?: number;
-  userId: string;
   cuisine?: string;
   ingredients: IngredientDTO[];
   steps: RecipeStepDTO[];
   tags: string[];
+  published: boolean;
+  owned: boolean;
 }
 
 export interface RecipeCreateRequest {
@@ -45,15 +48,21 @@ export interface RecipeCreateRequest {
   cookTimeMinutes?: number;
   prepTimeMinutes?: number;
   servings?: number;
-  userId: string;
   ingredients: IngredientDTO[];
   steps: RecipeStepDTO[];
   tags: string[];
   cuisine?: string;
   imageUrl?: string;
+  published: boolean;
 }
 
-export type RecipeUpdateRequest = Omit<RecipeCreateRequest, "userId">;
+export type RecipeUpdateRequest = RecipeCreateRequest;
+
+export interface UserDTO {
+  id: string;
+  email: string;
+  displayName: string;
+}
 
 export interface Page<T> {
   content: T[];

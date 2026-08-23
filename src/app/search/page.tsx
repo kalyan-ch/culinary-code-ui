@@ -10,6 +10,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { cuisine, tag, page } = await searchParams;
   const pageNumber = page ? Number(page) : 0;
 
+  // Open to anonymous visitors: with no session the API returns published recipes only.
   const result = await listRecipes({ cuisine, tag, page: pageNumber, size: 12 });
 
   const pageLink = (targetPage: number) => {

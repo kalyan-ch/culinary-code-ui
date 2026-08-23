@@ -16,13 +16,13 @@ function buildHref(cuisine?: string, tag?: string) {
 }
 
 export default async function Sidebar({ activeCuisine, activeTag }: SidebarProps) {
-  const tags = await getTags();
+  const tags = await getTags().catch(() => []);
 
   return (
     <aside className="card p-5 sm:p-6" aria-label="Recipe filters">
       <fieldset className="mb-6">
         <legend className="font-heading text-lg mb-3">Cuisines</legend>
-        <div className="flex flex-col gap-2">
+        <div className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
           <Link
             href={buildHref(undefined, activeTag)}
             className={`text-sm ${

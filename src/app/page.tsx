@@ -3,6 +3,7 @@ import Link from "next/link";
 import kitchen from "public/kitchen.jpg";
 import { FaPlus, FaSearch, FaUtensils } from "react-icons/fa";
 import { MdLocalGroceryStore } from "react-icons/md";
+import LinkedAccountNotice from "@/components/LinkedAccountNotice";
 
 const features = [
   {
@@ -33,9 +34,17 @@ const features = [
   },
 ];
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ linked?: string }>;
+}) {
+  const { linked } = await searchParams;
+
   return (
     <div>
+      {linked === "google" && <LinkedAccountNotice />}
+
       <section className="relative overflow-hidden rounded-b-3xl">
         <div className="absolute inset-0 -z-10">
           <Image
@@ -45,7 +54,8 @@ export default function Home() {
             priority
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#201914]/90 via-[#201914]/70 to-[#c1440e]/40" />
+          <div className="absolute inset-0 bg-[#17110d]/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#201914]/95 via-[#201914]/65 to-[#201914]/25" />
         </div>
         <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col justify-center gap-6 px-6 py-24 text-[#fff9f2] sm:min-h-[70vh]">
           <h1 className="font-heading text-5xl leading-tight sm:text-6xl">

@@ -58,56 +58,52 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
 
   const renderedRows = ingredients.map((row, index) => (
     <tr key={row.key} className="border-b border-border last:border-0">
-      <td className="px-2 py-2 text-center text-muted-foreground">
+      <td className="px-3 py-3 text-center align-middle text-muted-foreground">
         {index + 1}
       </td>
-      <td>
-        <div>
-          <input
-            type="text"
-            placeholder="Ingredient Name"
-            aria-label={`Ingredient ${index + 1} name`}
-            value={row.name}
-            onChange={(e) => updateRow(row.key, { name: e.target.value })}
-          />
-        </div>
+      <td className="px-2 py-3 align-middle">
+        <input
+          type="text"
+          className="tableField"
+          placeholder="Ingredient Name"
+          aria-label={`Ingredient ${index + 1} name`}
+          value={row.name}
+          onChange={(e) => updateRow(row.key, { name: e.target.value })}
+        />
       </td>
-      <td>
-        <div>
-          <input
-            type="number"
-            min={0}
-            step="any"
-            placeholder="Quantity"
-            aria-label={`Ingredient ${index + 1} quantity`}
-            value={row.quantity ?? ""}
-            onChange={(e) => handleQuantityChange(e, row.key)}
-          />
-        </div>
+      <td className="px-2 py-3 align-middle">
+        <input
+          type="number"
+          min={0}
+          step="any"
+          className="tableField"
+          placeholder="Quantity"
+          aria-label={`Ingredient ${index + 1} quantity`}
+          value={row.quantity ?? ""}
+          onChange={(e) => handleQuantityChange(e, row.key)}
+        />
       </td>
-      <td>
-        <div>
-          <select
-            aria-label={`Ingredient ${index + 1} unit`}
-            value={row.unit ?? ""}
-            onChange={(e) => updateRow(row.key, { unit: e.target.value })}
-          >
-            {renderedOpts}
-          </select>
-        </div>
+      <td className="px-2 py-3 align-middle">
+        <select
+          className="tableField"
+          aria-label={`Ingredient ${index + 1} unit`}
+          value={row.unit ?? ""}
+          onChange={(e) => updateRow(row.key, { unit: e.target.value })}
+        >
+          {renderedOpts}
+        </select>
       </td>
-      <td>
-        <div>
-          <input
-            type="text"
-            value={row.notes ?? ""}
-            placeholder="Notes"
-            aria-label={`Ingredient ${index + 1} notes`}
-            onChange={(e) => updateRow(row.key, { notes: e.target.value })}
-          />
-        </div>
+      <td className="px-2 py-3 align-middle">
+        <input
+          type="text"
+          className="tableField"
+          value={row.notes ?? ""}
+          placeholder="Notes"
+          aria-label={`Ingredient ${index + 1} notes`}
+          onChange={(e) => updateRow(row.key, { notes: e.target.value })}
+        />
       </td>
-      <td className="text-center">
+      <td className="px-2 py-3 align-middle text-center">
         <button
           type="button"
           className="dangerButton"
@@ -122,40 +118,37 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h2 className="font-heading text-xl">Ingredients</h2>
-        <button
-          type="button"
-          className="secondaryButton"
-          aria-label="Add ingredient row"
-          onClick={addTableRow}
-        >
-          <FaPlus aria-hidden="true" />
-          Add
-        </button>
-      </div>
+      <h2 className="font-heading text-xl mb-4">Ingredients</h2>
 
       <div className="overflow-x-auto rounded-xl border border-border">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[680px] text-sm">
           <caption className="sr-only">List of recipe ingredients</caption>
+          <colgroup>
+            <col className="w-10" />
+            <col className="w-[30%]" />
+            <col className="w-28" />
+            <col className="w-28" />
+            <col />
+            <col className="w-14" />
+          </colgroup>
           <thead>
-            <tr className="bg-muted text-left">
-              <th scope="col" className="px-2 py-2 text-center">
+            <tr className="bg-muted text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <th scope="col" className="px-3 py-2.5 text-center">
                 #
               </th>
-              <th scope="col" className="px-2 py-2">
+              <th scope="col" className="px-2 py-2.5">
                 Name
               </th>
-              <th scope="col" className="px-2 py-2">
+              <th scope="col" className="px-2 py-2.5">
                 Quantity
               </th>
-              <th scope="col" className="px-2 py-2">
+              <th scope="col" className="px-2 py-2.5">
                 Unit
               </th>
-              <th scope="col" className="px-2 py-2">
+              <th scope="col" className="px-2 py-2.5">
                 Notes
               </th>
-              <th scope="col" className="px-2 py-2 text-center">
+              <th scope="col" className="px-2 py-2.5 text-center">
                 <span className="sr-only">Remove</span>
               </th>
             </tr>
@@ -163,6 +156,16 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
           <tbody>{renderedRows}</tbody>
         </table>
       </div>
+
+      <button
+        type="button"
+        className="secondaryButton mt-3"
+        aria-label="Add ingredient row"
+        onClick={addTableRow}
+      >
+        <FaPlus aria-hidden="true" />
+        Add ingredient
+      </button>
     </div>
   );
 }

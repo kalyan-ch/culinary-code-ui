@@ -10,7 +10,6 @@ import { createRecipe, updateRecipe } from "@/lib/api/recipes";
 import { getTags } from "@/lib/api/tags";
 import type { RecipeDetailDTO } from "@/lib/api/types";
 import { CUISINES } from "@/lib/cuisines";
-import { PLACEHOLDER_USER_ID } from "@/lib/constants";
 
 interface CreateRecipeFormProps {
   mode?: "create" | "edit";
@@ -54,6 +53,7 @@ export default function CreateRecipeForm({
   const [steps, setSteps] = useState<StepRow[]>(() => toStepRows(initial));
   const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
+  const [published, setPublished] = useState(initial?.published ?? false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -94,13 +94,14 @@ export default function CreateRecipeForm({
           stepNumber: index + 1,
         })),
       tags,
+      published,
     };
 
     try {
       const saved =
         mode === "edit" && recipeId
           ? await updateRecipe(recipeId, payload)
-          : await createRecipe({ ...payload, userId: PLACEHOLDER_USER_ID });
+          : await createRecipe(payload);
       router.push(`/recipe/${saved.id}`);
     } catch (err) {
       if (err instanceof ApiError) {
@@ -242,6 +243,24 @@ export default function CreateRecipeForm({
           selectedValues={tags}
           onSelectionChange={setTags}
         />
+      </div>
+
+      <div className="card mb-6 p-5 sm:p-6">
+        <label htmlFor="published" className="flex items-start gap-3">
+          <input
+            id="published"
+            type="checkbox"
+            className="mt-1 size-4 accent-[var(--primary)]"
+            checked={published}
+            onChange={(e) => setPublished(e.target.checked)}
+          />
+          <span>
+            <span className="font-medium">Publish to the shared cookbook</span>
+            <span className="block text-sm text-muted-foreground">
+              Anyone signed in can find this recipe. Leave it off to keep it to yourself.
+            </span>
+          </span>
+        </label>
       </div>
 
       <div className="flex justify-end">

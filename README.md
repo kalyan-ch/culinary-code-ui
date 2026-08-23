@@ -56,7 +56,25 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The [backend](../culinary-code) API runs on port `8090` and allows cross-origin requests from `http://localhost:3000` by default (configured via `app.cors.allowed-origins` in its `application.yml`), so this app can call it directly once API integration is added.
+Open [http://localhost:3000](http://localhost:3000).
+
+### Environment
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `API_ORIGIN` | `http://localhost:8090` | Origin of the [backend](../culinary-code). Server-only — never exposed to the browser. |
+
+The browser never calls the backend directly. Every request goes to `/api/*` on this app's
+own origin, and the `rewrites()` in `next.config.ts` proxies it to `API_ORIGIN`. That is what
+keeps the backend's `JSESSIONID` session cookie first-party once the two are deployed on
+different domains (Vercel vs Railway) — as a third-party cookie Safari would drop it outright.
+The same proxy covers the Google OAuth round trip, which is why both `/api/oauth2/...` and
+`/api/login/oauth2/...` live under `/api` on the backend.
+
+Server Components fetch through the same client module, but their requests originate in Node
+and so never pass through the rewrite: those calls use `API_ORIGIN` directly and forward the
+incoming request's cookies by hand via `cookies()` from `next/headers`. Both branches live in
+`src/lib/api/client.ts`.
 
 Other scripts:
 - `npm run build` — production build
