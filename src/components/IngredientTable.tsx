@@ -1,8 +1,9 @@
 "use client";
 
-import { ChangeEvent } from "react";
+import { ChangeEvent, useMemo, useState } from "react";
 import { FaPlus, FaTrash } from "react-icons/fa";
-import type { IngredientDTO } from "@/lib/api/types";
+import Combobox from "./Combobox";
+import type { IngredientDTO, IngredientOption } from "@/lib/api/types";
 
 export interface IngredientRow extends IngredientDTO {
   key: string;
@@ -11,8 +12,12 @@ export interface IngredientRow extends IngredientDTO {
 interface IngredientTableProps {
   ingredients: IngredientRow[];
   onChange: (ingredients: IngredientRow[]) => void;
+  /** The catalogue offered by the name picker; free text still works when it is empty. */
+  options?: IngredientOption[];
 }
 
+// Must cover every default_unit the ingredient catalogue can supply, or picking such an
+// ingredient would fill a unit this select cannot display.
 const UNIT_OPTIONS = [
   "",
   "g",
@@ -26,21 +31,52 @@ const UNIT_OPTIONS = [
   "fl oz",
   "each",
   "clove",
+  "sheet",
+  "stalk",
 ];
 
 export function newIngredientRow(): IngredientRow {
   return { key: crypto.randomUUID(), name: "", quantity: undefined, unit: "", notes: "" };
 }
 
-export default function IngredientTable({ ingredients, onChange }: IngredientTableProps) {
+export default function IngredientTable({
+  ingredients,
+  onChange,
+  options = [],
+}: IngredientTableProps) {
   const renderedOpts = UNIT_OPTIONS.map((opt) => (
     <option key={opt} value={opt}>
       {opt}
     </option>
   ));
 
+  const optionNames = useMemo(() => options.map((option) => option.name), [options]);
+  const defaultUnits = useMemo(
+    () => new Map(options.map((option) => [option.name, option.defaultUnit])),
+    [options]
+  );
+
+  // The row to focus once it has mounted, so Enter lands the caret in the new row's name.
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+
   const addTableRow = () => {
-    onChange([...ingredients, newIngredientRow()]);
+    const row = newIngredientRow();
+    onChange([...ingredients, row]);
+    return row;
+  };
+
+  /**
+   * Enter belongs to the table, not the form: it adds the next ingredient rather than
+   * saving a half-written recipe. The submit button is the only way to submit.
+   */
+  const handleSectionKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // Buttons keep their own Enter (delete a row, add a row), and the name picker has
+    // already called preventDefault when Enter was choosing a suggestion.
+    if (event.key !== "Enter" || event.defaultPrevented) return;
+    if (event.target instanceof HTMLButtonElement) return;
+
+    event.preventDefault();
+    setFocusKey(addTableRow().key);
   };
 
   const updateRow = (key: string, patch: Partial<IngredientRow>) => {
@@ -49,6 +85,15 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
 
   const deleteRow = (key: string) => {
     onChange(ingredients.filter((row) => row.key !== key));
+  };
+
+  /**
+   * Picking a catalogue ingredient also fills the unit it is normally measured in — the
+   * reason the catalogue carries one. An existing unit is left alone: it was chosen on purpose.
+   */
+  const selectIngredient = (row: IngredientRow, name: string) => {
+    const defaultUnit = defaultUnits.get(name);
+    updateRow(row.key, defaultUnit && !row.unit ? { name, unit: defaultUnit } : { name });
   };
 
   const handleQuantityChange = (e: ChangeEvent<HTMLInputElement>, key: string) => {
@@ -62,13 +107,19 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
         {index + 1}
       </td>
       <td className="px-2 py-3 align-middle">
-        <input
-          type="text"
-          className="tableField"
-          placeholder="Ingredient Name"
-          aria-label={`Ingredient ${index + 1} name`}
+        {/*
+          No id prop: row.key is a fresh crypto.randomUUID() on the server and again on the
+          client, so feeding it to a rendered attribute breaks hydration. Combobox's own
+          useId() is stable across both.
+        */}
+        <Combobox
+          placeholder="Search ingredients..."
+          ariaLabel={`Ingredient ${index + 1} name`}
+          options={optionNames}
           value={row.name}
-          onChange={(e) => updateRow(row.key, { name: e.target.value })}
+          autoFocus={row.key === focusKey}
+          onChange={(name) => updateRow(row.key, { name })}
+          onSelect={(name) => selectIngredient(row, name)}
         />
       </td>
       <td className="px-2 py-3 align-middle">
@@ -77,7 +128,6 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
           min={0}
           step="any"
           className="tableField"
-          placeholder="Quantity"
           aria-label={`Ingredient ${index + 1} quantity`}
           value={row.quantity ?? ""}
           onChange={(e) => handleQuantityChange(e, row.key)}
@@ -117,7 +167,7 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
   ));
 
   return (
-    <div>
+    <div onKeyDown={handleSectionKeyDown}>
       <h2 className="font-heading text-xl mb-4">Ingredients</h2>
 
       <div className="overflow-x-auto rounded-xl border border-border">
@@ -161,7 +211,7 @@ export default function IngredientTable({ ingredients, onChange }: IngredientTab
         type="button"
         className="secondaryButton mt-3"
         aria-label="Add ingredient row"
-        onClick={addTableRow}
+        onClick={() => setFocusKey(addTableRow().key)}
       >
         <FaPlus aria-hidden="true" />
         Add ingredient

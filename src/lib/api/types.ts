@@ -12,6 +12,14 @@ export interface RecipeStepDTO {
   timerMinutes?: number;
 }
 
+/** An entry of the shared ingredient catalogue, offered by the recipe form's picker. */
+export interface IngredientOption {
+  id: string;
+  name: string;
+  category?: string;
+  defaultUnit?: string;
+}
+
 export interface TagDTO {
   id: string;
   name: string;

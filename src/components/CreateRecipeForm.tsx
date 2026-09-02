@@ -6,9 +6,10 @@ import IngredientTable, { IngredientRow, newIngredientRow } from "./IngredientTa
 import MultiSelect from "./MultiSelect";
 import StepsList, { StepRow, newStepRow } from "./StepsList";
 import { ApiError } from "@/lib/api/client";
+import { getIngredients } from "@/lib/api/ingredients";
 import { createRecipe, updateRecipe } from "@/lib/api/recipes";
 import { getTags } from "@/lib/api/tags";
-import type { RecipeDetailDTO } from "@/lib/api/types";
+import type { IngredientOption, RecipeDetailDTO } from "@/lib/api/types";
 import { CUISINES } from "@/lib/cuisines";
 
 interface CreateRecipeFormProps {
@@ -53,16 +54,23 @@ export default function CreateRecipeForm({
   const [steps, setSteps] = useState<StepRow[]>(() => toStepRows(initial));
   const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
+  const [availableIngredients, setAvailableIngredients] = useState<IngredientOption[]>([]);
   const [published, setPublished] = useState(initial?.published ?? false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  // Both lists are suggestions only — the form still submits free text if either fetch
+  // fails, because the API resolves an unknown name into a new ingredient or tag anyway.
   useEffect(() => {
     getTags()
       .then((fetched) => setAvailableTags(fetched.map((tag) => tag.name)))
       .catch(() => setAvailableTags([]));
+
+    getIngredients()
+      .then(setAvailableIngredients)
+      .catch(() => setAvailableIngredients([]));
   }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -225,7 +233,11 @@ export default function CreateRecipeForm({
       </div>
 
       <div className="card mb-6 p-5 sm:p-6">
-        <IngredientTable ingredients={ingredients} onChange={setIngredients} />
+        <IngredientTable
+          ingredients={ingredients}
+          onChange={setIngredients}
+          options={availableIngredients}
+        />
       </div>
 
       <div className="card mb-6 p-5 sm:p-6">

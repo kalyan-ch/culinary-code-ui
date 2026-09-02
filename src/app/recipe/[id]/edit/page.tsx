@@ -31,7 +31,7 @@ export default async function EditRecipePage({
   }
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-10 sm:py-14">
+    <div className="container mx-auto max-w-5xl px-4 py-10 sm:py-14">
       <h1 className="font-heading text-4xl">Edit Recipe</h1>
       <p className="mt-2 mb-10 text-muted-foreground">
         Update {recipe.title} and save your changes.
