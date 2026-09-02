@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { FaPlus, FaTrash } from "react-icons/fa";
 import type { RecipeStepDTO } from "@/lib/api/types";
 
@@ -17,6 +18,11 @@ export function newStepRow(): StepRow {
 }
 
 export default function StepsList({ steps, onChange }: StepsListProps) {
+  // Pairs each label with its input. Built from useId and the row's position rather than
+  // step.key, which is a fresh crypto.randomUUID() on the server and again on the client
+  // and so cannot agree across hydration.
+  const baseId = useId();
+
   const addStep = () => {
     onChange([...steps, newStepRow()]);
   };
@@ -63,13 +69,13 @@ export default function StepsList({ steps, onChange }: StepsListProps) {
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     <label
-                      htmlFor={`step-timer-${step.key}`}
+                      htmlFor={`${baseId}-step-timer-${index}`}
                       className="text-sm text-muted-foreground"
                     >
                       Timer
                     </label>
                     <input
-                      id={`step-timer-${step.key}`}
+                      id={`${baseId}-step-timer-${index}`}
                       type="number"
                       min={0}
                       placeholder="0"
