@@ -54,14 +54,14 @@ export default async function Home({
             priority
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-[#17110d]/30" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#201914]/95 via-[#201914]/65 to-[#201914]/25" />
+          <div className="absolute inset-0 bg-[#14161a]/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#14161a]/95 via-[#14161a]/70 to-[#14161a]/30" />
         </div>
-        <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col justify-center gap-6 px-6 py-24 text-[#fff9f2] sm:min-h-[70vh]">
+        <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col justify-center gap-6 px-6 py-24 text-[#edf2ee] sm:min-h-[70vh]">
           <h1 className="font-heading text-5xl leading-tight sm:text-6xl">
             Culinary Code
           </h1>
-          <p className="max-w-xl text-lg text-[#f3e9da]">
+          <p className="max-w-xl text-lg text-[#c8d6cc]">
             Welcome to your cook book. Organize recipes, plan meals and shop
             smarter — now start cooking.
           </p>

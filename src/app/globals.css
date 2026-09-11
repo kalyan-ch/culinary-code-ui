@@ -1,34 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  /* Culinary palette — warm terracotta + sage, parchment surfaces */
-  --background: #fbf6ee;
-  --foreground: #2b1f17;
+  /* Dinner Service — Ash Grey ground, Royal Plum action, Orange for "done".
+     Source swatches: Ash Grey #b5c2b7, Orange #f9a620, Onyx #14161a,
+     Rose Kiss #f472a0, Royal Plum #893168. Plum/Rose are one accent at two
+     depths: plum carries light, rose carries dark. */
+  --background: #f3f6f3;
+  --foreground: #14161a;
 
   --surface: #ffffff;
-  --surface-foreground: #2b1f17;
-  --surface-muted: #f3e9da;
+  --surface-foreground: #14161a;
+  --surface-muted: #eaf0eb;
 
-  --primary: #c1440e;
-  --primary-hover: #a63a0c;
-  --primary-foreground: #fff9f2;
+  --primary: #893168;
+  --primary-hover: #742a58;
+  --primary-foreground: #ffffff;
 
-  --secondary: #5b7b5a;
-  --secondary-hover: #4a6549;
-  --secondary-foreground: #fff9f2;
+  --secondary: #3f4f43;
+  --secondary-hover: #344238;
+  --secondary-foreground: #ffffff;
 
-  --accent: #e3a72b;
-  --accent-foreground: #2b1f17;
+  /* Orange at full strength is 2.0:1 on white — deepened for light mode. */
+  --accent: #7c5100;
+  --accent-foreground: #14161a;
 
-  --destructive: #9c3b2e;
-  --destructive-hover: #7f2f24;
-  --destructive-foreground: #fff9f2;
+  --destructive: #b3261e;
+  --destructive-hover: #94190f;
+  --destructive-foreground: #ffffff;
 
-  --muted: #efe4d3;
-  --muted-foreground: #6b5c4c;
+  --muted: #e4ebe5;
+  --muted-foreground: #566459;
 
-  --border: #e2d3ba;
-  --ring: #c1440e;
+  --border: #c8d6cc;
+  --ring: #893168;
 
   --font-heading: "Fraunces", ui-serif, Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -69,33 +73,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #201914;
-    --foreground: #f3e9da;
+    /* Onyx ground; source swatches run at full strength here. */
+    --background: #14161a;
+    --foreground: #edf2ee;
 
-    --surface: #2a2019;
-    --surface-foreground: #f3e9da;
-    --surface-muted: #362a21;
+    --surface: #1f2220;
+    --surface-foreground: #edf2ee;
+    --surface-muted: #282d29;
 
-    --primary: #e0682f;
-    --primary-hover: #ea7c47;
-    --primary-foreground: #201914;
+    --primary: #f472a0;
+    --primary-hover: #f992b7;
+    --primary-foreground: #14161a;
 
-    --secondary: #82a37f;
-    --secondary-hover: #94b191;
-    --secondary-foreground: #17201a;
+    --secondary: #b5c2b7;
+    --secondary-hover: #c8d6cc;
+    --secondary-foreground: #14161a;
 
-    --accent: #f0bf55;
-    --accent-foreground: #201914;
+    --accent: #f9a620;
+    --accent-foreground: #edf2ee;
 
-    --destructive: #d9695a;
-    --destructive-hover: #e37f71;
-    --destructive-foreground: #201914;
+    --destructive: #ff8a80;
+    --destructive-hover: #ff9b92;
+    --destructive-foreground: #14161a;
 
-    --muted: #362a21;
-    --muted-foreground: #c7b6a2;
+    --muted: #2a2f2b;
+    --muted-foreground: #b5c2b7;
 
-    --border: #45362a;
-    --ring: #e0682f;
+    --border: #343a36;
+    --ring: #f472a0;
   }
 }
 
