@@ -1,0 +1,181 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useState } from "react";
+import { FaPen, FaTrash } from "react-icons/fa";
+import { FieldError, FormAlert, toFormError, type FormErrorState } from "./FormErrors";
+import { removeEntry, updateEntry } from "@/lib/api/mealPlans";
+import { MEAL_TYPES, type MealPlanEntry } from "@/lib/api/types";
+import { formatDay } from "@/lib/dates";
+
+interface MealPlanEntryItemProps {
+  planId: string;
+  entry: MealPlanEntry;
+  /** The plan's days, offered by the "move to" select. */
+  days: string[];
+  slotLabel: string;
+}
+
+const NO_ERRORS: FormErrorState = { fields: {} };
+
+const formFor = (entry: MealPlanEntry) => ({
+  plannedDate: entry.plannedDate,
+  mealType: entry.mealType,
+  servings: String(entry.servings),
+  notes: entry.notes ?? "",
+});
+
+export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: MealPlanEntryItemProps) {
+  const router = useRouter();
+  const id = useId();
+  const [editing, setEditing] = useState(false);
+  const [form, setForm] = useState(() => formFor(entry));
+  const [error, setError] = useState(NO_ERRORS);
+  const [busy, setBusy] = useState(false);
+
+  const title = entry.recipeTitle ?? "this recipe";
+
+  // Both mutations re-render the grid from the server; the error stays here if either fails.
+  const run = async (mutation: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(NO_ERRORS);
+    try {
+      await mutation();
+      setEditing(false);
+      router.refresh();
+    } catch (err) {
+      setError(toFormError(err));
+    }
+    setBusy(false);
+  };
+
+  const handleSave = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    run(() =>
+      updateEntry(planId, entry.id, {
+        plannedDate: form.plannedDate,
+        mealType: form.mealType,
+        servings: Number(form.servings),
+        notes: form.notes.trim() || null,
+      })
+    );
+  };
+
+  const set =
+    (field: keyof typeof form) =>
+    (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+      setForm({ ...form, [field]: event.target.value });
+
+  // Re-reads the entry, which may have changed since this form was last open.
+  const startEditing = () => {
+    setForm(formFor(entry));
+    setError(NO_ERRORS);
+    setEditing(true);
+  };
+
+  if (editing) {
+    return (
+      <form onSubmit={handleSave} className="flex flex-col gap-2 rounded-lg border border-border p-2 text-sm">
+        <p className="font-medium break-words">{title}</p>
+        <FormAlert message={error.message} />
+        <label className="sr-only" htmlFor={`${id}-day`}>
+          Day
+        </label>
+        <select id={`${id}-day`} className="tableField" value={form.plannedDate} onChange={set("plannedDate")}>
+          {days.map((day) => (
+            <option key={day} value={day}>
+              {formatDay(day)}
+            </option>
+          ))}
+        </select>
+        <FieldError message={error.fields.plannedDate} />
+        <label className="sr-only" htmlFor={`${id}-meal`}>
+          Meal
+        </label>
+        <select id={`${id}-meal`} className="tableField capitalize" value={form.mealType} onChange={set("mealType")}>
+          {MEAL_TYPES.map((meal) => (
+            <option key={meal} value={meal}>
+              {meal}
+            </option>
+          ))}
+        </select>
+        <label className="field-label mb-0" htmlFor={`${id}-servings`}>
+          Servings
+        </label>
+        <input
+          id={`${id}-servings`}
+          type="number"
+          min={1}
+          required
+          className="tableField"
+          value={form.servings}
+          onChange={set("servings")}
+        />
+        <FieldError message={error.fields.servings} />
+        <label className="field-label mb-0" htmlFor={`${id}-notes`}>
+          Notes
+        </label>
+        <textarea id={`${id}-notes`} className="tableField" value={form.notes} onChange={set("notes")} />
+        <div className="flex flex-wrap justify-end gap-2">
+          <button type="button" className="ghostButton px-3 py-1.5" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+          <button type="submit" className="primaryButton px-3 py-1.5" disabled={busy}>
+            Save
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <div className="rounded-lg bg-surface-muted p-2 text-sm">
+      <div className="flex items-start gap-1">
+        <div className="min-w-0 flex-1">
+          {entry.available && entry.recipeId ? (
+            <Link href={`/recipe/${entry.recipeId}`} className="font-medium break-words hover:underline">
+              {entry.recipeTitle}
+            </Link>
+          ) : (
+            <span className="text-muted-foreground">Recipe no longer available</span>
+          )}
+          {entry.available && (
+            <span className="block text-muted-foreground">
+              {entry.servings} {entry.servings === 1 ? "serving" : "servings"}
+            </span>
+          )}
+          {entry.notes && (
+            <span className="block truncate text-muted-foreground" title={entry.notes}>
+              {entry.notes}
+            </span>
+          )}
+        </div>
+        {entry.available && (
+          <button
+            type="button"
+            className="ghostButton shrink-0 border-0 p-2"
+            onClick={startEditing}
+            aria-label={`Edit ${title} in ${slotLabel}`}
+          >
+            <FaPen aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          className="dangerButton shrink-0"
+          onClick={() => run(() => removeEntry(planId, entry.id))}
+          disabled={busy}
+          aria-label={`Remove ${title} from ${slotLabel}`}
+        >
+          <FaTrash aria-hidden="true" />
+        </button>
+      </div>
+      {error.message && (
+        <p role="alert" className="mt-1 text-destructive">
+          {error.message}
+        </p>
+      )}
+    </div>
+  );
+}

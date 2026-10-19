@@ -79,3 +79,49 @@ export interface Page<T> {
   number: number;
   size: number;
 }
+
+/** Display order for the grid and the meal selects; values match the API's lower-case enum. */
+export const MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"] as const;
+export type MealType = (typeof MEAL_TYPES)[number];
+
+/** Dates are ISO `YYYY-MM-DD` calendar days, not instants — see lib/dates.ts. */
+export interface MealPlanRequest {
+  name: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface MealPlanSummary extends MealPlanRequest {
+  id: string;
+  entryCount: number;
+}
+
+export interface MealPlanEntry {
+  id: string;
+  plannedDate: string;
+  mealType: MealType;
+  servings: number;
+  notes: string | null;
+  /** Both null when the recipe was unpublished by its owner; `available` is then false. */
+  recipeId: string | null;
+  recipeTitle: string | null;
+  available: boolean;
+}
+
+export interface MealPlanDetail extends MealPlanRequest {
+  id: string;
+  entries: MealPlanEntry[];
+}
+
+export interface MealPlanEntryUpdateRequest {
+  plannedDate: string;
+  mealType: MealType;
+  servings: number;
+  notes?: string | null;
+}
+
+export interface MealPlanEntryCreateRequest extends Omit<MealPlanEntryUpdateRequest, "servings"> {
+  recipeId: string;
+  /** Null lets the API use the recipe's own servings. */
+  servings?: number | null;
+}

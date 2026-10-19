@@ -3,20 +3,23 @@ import { CUISINES } from "@/lib/cuisines";
 import { getTags } from "@/lib/api/tags";
 
 interface SidebarProps {
+  q?: string;
   activeCuisine?: string;
   activeTag?: string;
 }
 
-function buildHref(cuisine?: string, tag?: string) {
-  const query = new URLSearchParams();
-  if (cuisine) query.set("cuisine", cuisine);
-  if (tag) query.set("tag", tag);
-  const qs = query.toString();
-  return qs ? `/search?${qs}` : "/search";
-}
-
-export default async function Sidebar({ activeCuisine, activeTag }: SidebarProps) {
+export default async function Sidebar({ q, activeCuisine, activeTag }: SidebarProps) {
   const tags = await getTags().catch(() => []);
+
+  // Defined here so every filter link keeps the current title search.
+  const buildHref = (cuisine?: string, tag?: string) => {
+    const query = new URLSearchParams();
+    if (q) query.set("q", q);
+    if (cuisine) query.set("cuisine", cuisine);
+    if (tag) query.set("tag", tag);
+    const qs = query.toString();
+    return qs ? `/search?${qs}` : "/search";
+  };
 
   return (
     <aside className="card p-5 sm:p-6" aria-label="Recipe filters">

@@ -8,6 +8,8 @@ import type {
 } from "./types";
 
 export interface ListRecipesParams {
+  /** Matches anywhere in the title, ignoring case. */
+  q?: string;
   cuisine?: string;
   tag?: string;
   /** Restrict to the signed-in user's own recipes; otherwise theirs plus published ones. */
@@ -18,6 +20,7 @@ export interface ListRecipesParams {
 
 export function listRecipes(params: ListRecipesParams = {}) {
   const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
   if (params.cuisine) query.set("cuisine", params.cuisine);
   if (params.tag) query.set("tag", params.tag);
   if (params.mine) query.set("mine", "true");

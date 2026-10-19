@@ -3,18 +3,20 @@ import Sidebar from "@/components/Sidebar";
 import { listRecipes } from "@/lib/api/recipes";
 
 interface SearchPageProps {
-  searchParams: Promise<{ cuisine?: string; tag?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; cuisine?: string; tag?: string; page?: string }>;
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const { cuisine, tag, page } = await searchParams;
+  const { q, cuisine, tag, page } = await searchParams;
   const pageNumber = page ? Number(page) : 0;
+  const filtered = Boolean(q || cuisine || tag);
 
   // Open to anonymous visitors: with no session the API returns published recipes only.
-  const result = await listRecipes({ cuisine, tag, page: pageNumber, size: 12 });
+  const result = await listRecipes({ q, cuisine, tag, page: pageNumber, size: 12 });
 
   const pageLink = (targetPage: number) => {
     const query = new URLSearchParams();
+    if (q) query.set("q", q);
     if (cuisine) query.set("cuisine", cuisine);
     if (tag) query.set("tag", tag);
     query.set("page", String(targetPage));
@@ -26,17 +28,42 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <h1 className="font-heading text-4xl mb-6">Find a Recipe</h1>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]">
-        <Sidebar activeCuisine={cuisine} activeTag={tag} />
+        <Sidebar q={q} activeCuisine={cuisine} activeTag={tag} />
 
         <div>
+          {/* A plain GET form: submitting rewrites the URL, so the server render does the
+              search with no client JS. Hidden fields keep the sidebar filters; page resets. */}
+          <form action="/search" role="search" className="mb-6 flex gap-2">
+            <label htmlFor="recipe-search" className="sr-only">
+              Search recipes by title
+            </label>
+            <input
+              id="recipe-search"
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder="Search by title…"
+              className="tableField flex-1"
+            />
+            {cuisine && <input type="hidden" name="cuisine" value={cuisine} />}
+            {tag && <input type="hidden" name="tag" value={tag} />}
+            <button type="submit" className="primaryButton px-4 py-2.5">
+              Search
+            </button>
+          </form>
+
           {result.content.length === 0 ? (
             <div
               className="card flex flex-col items-center justify-center gap-2 p-10 text-center"
               role="status"
             >
-              <p className="font-heading text-xl">No recipes yet</p>
+              <p className="font-heading text-xl">
+                {filtered ? "No matching recipes" : "No recipes yet"}
+              </p>
               <p className="max-w-sm text-sm text-muted-foreground">
-                Recipes you create will show up here. Try creating your first one.
+                {filtered
+                  ? "Try a different search or clear the filters."
+                  : "Recipes you create will show up here. Try creating your first one."}
               </p>
             </div>
           ) : (
