@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
-import MealPlanGrid from "@/components/MealPlanGrid";
+import FillPlanDialog from "@/components/FillPlanDialog";
+import MealPlanGrid, { inSlot } from "@/components/MealPlanGrid";
 import MealPlanSettings from "@/components/MealPlanSettings";
 import { ApiError } from "@/lib/api/client";
 import { getMealPlan } from "@/lib/api/mealPlans";
-import { formatRange } from "@/lib/dates";
+import { getTags } from "@/lib/api/tags";
+import { MEAL_TYPES } from "@/lib/api/types";
+import { daysBetween, formatRange, today } from "@/lib/dates";
 import { requireUser } from "@/lib/requireUser";
 
 export default async function MealPlanPage({ params }: { params: Promise<{ id: string }> }) {
@@ -15,11 +18,18 @@ export default async function MealPlanPage({ params }: { params: Promise<{ id: s
     plan = await getMealPlan(id);
   } catch (err) {
     // Plans are never public: someone else's plan is a 404 too.
-    if (err instanceof ApiError && err.status === 404) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
       notFound();
     }
     throw err;
   }
+
+  const tags = await getTags().catch(() => []);
+  const now = today();
+  // Uses the server's today (see dates.ts); the dialog itself defaults "from" to the viewer's.
+  const canFill = daysBetween(plan.startDate, plan.endDate).some(
+    (day) => day >= now && MEAL_TYPES.some((meal) => !plan.entries.some(inSlot(day, meal)))
+  );
 
   return (
     <div className="container mx-auto px-4 py-10 sm:py-14">
@@ -31,7 +41,15 @@ export default async function MealPlanPage({ params }: { params: Promise<{ id: s
         <MealPlanSettings
           id={plan.id}
           plan={{ name: plan.name, startDate: plan.startDate, endDate: plan.endDate }}
-        />
+        >
+          <FillPlanDialog
+            planId={plan.id}
+            startDate={plan.startDate}
+            endDate={plan.endDate}
+            tags={tags.map((tag) => tag.name)}
+            canFill={canFill}
+          />
+        </MealPlanSettings>
       </div>
       <MealPlanGrid plan={plan} />
     </div>

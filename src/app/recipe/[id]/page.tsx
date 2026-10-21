@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FaClock, FaUsers } from "react-icons/fa";
 import DeleteRecipeButton from "@/components/DeleteRecipeButton";
+import NutritionPanel from "@/components/NutritionPanel";
 import { ApiError } from "@/lib/api/client";
 import { getRecipe } from "@/lib/api/recipes";
 
@@ -16,8 +17,9 @@ export default async function ViewRecipe({
   try {
     recipe = await getRecipe(id);
   } catch (err) {
-    // Anything the viewer may not see comes back as 404, signed in or not.
-    if (err instanceof ApiError && err.status === 404) {
+    // Anything the viewer may not see comes back as 404, signed in or not; a malformed id
+    // (not a UUID) is a 400 and can't name a recipe either.
+    if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
       notFound();
     }
     throw err;
@@ -61,6 +63,16 @@ export default async function ViewRecipe({
               .join(" · ")}
           </span>
         )}
+        {recipe.sourceUrl && (
+          <a
+            href={recipe.sourceUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="underline"
+          >
+            Source: {recipe.sourceName ?? recipe.sourceUrl}
+          </a>
+        )}
       </div>
 
       {recipe.tags.length > 0 && (
@@ -91,6 +103,8 @@ export default async function ViewRecipe({
           </ul>
         </div>
       )}
+
+      {recipe.nutrition && <NutritionPanel nutrition={recipe.nutrition} />}
 
       {recipe.steps.length > 0 && (
         <div className="card mb-6 p-5 sm:p-6">

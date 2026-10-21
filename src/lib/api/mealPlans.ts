@@ -4,6 +4,8 @@ import type {
   MealPlanEntry,
   MealPlanEntryCreateRequest,
   MealPlanEntryUpdateRequest,
+  MealPlanFillRequest,
+  MealPlanFillResult,
   MealPlanRequest,
   MealPlanSummary,
 } from "./types";
@@ -40,4 +42,8 @@ export function updateEntry(planId: string, entryId: string, body: MealPlanEntry
 
 export function removeEntry(planId: string, entryId: string) {
   return apiClient.delete<void>(`${BASE}/${planId}/entries/${entryId}`);
+}
+
+export function fillMealPlan(planId: string, body: MealPlanFillRequest) {
+  return apiClient.post<MealPlanFillResult>(`${BASE}/${planId}/fill`, body);
 }

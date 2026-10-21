@@ -4,6 +4,7 @@ import type {
   RecipeCreateRequest,
   RecipeDTO,
   RecipeDetailDTO,
+  RecipeImportDraft,
   RecipeUpdateRequest,
 } from "./types";
 
@@ -36,6 +37,11 @@ export function getRecipe(id: string) {
 
 export function createRecipe(body: RecipeCreateRequest) {
   return apiClient.post<RecipeDetailDTO>("/api/v1/recipe/create", body);
+}
+
+/** Reads a recipe page into a draft. Saves nothing; save the reviewed draft with createRecipe. */
+export function importRecipe(url: string) {
+  return apiClient.post<RecipeImportDraft>("/api/v1/recipe/import", { url });
 }
 
 export function updateRecipe(id: string, body: RecipeUpdateRequest) {

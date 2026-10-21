@@ -19,7 +19,7 @@ export default async function EditRecipePage({
     if (err instanceof ApiError && err.status === 401) {
       redirect("/login");
     }
-    if (err instanceof ApiError && err.status === 404) {
+    if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
       notFound();
     }
     throw err;

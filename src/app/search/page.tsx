@@ -65,6 +65,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   ? "Try a different search or clear the filters."
                   : "Recipes you create will show up here. Try creating your first one."}
               </p>
+              {!filtered && (
+                <div className="mt-2 flex flex-wrap justify-center gap-3">
+                  <Link href="/recipe/create" className="secondaryButton">
+                    Create a recipe
+                  </Link>
+                  <Link href="/recipe/import" className="ghostButton">
+                    Import from a website
+                  </Link>
+                </div>
+              )}
             </div>
           ) : (
             <>

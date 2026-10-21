@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import kitchen from "public/kitchen.jpg";
-import { FaPlus, FaSearch, FaUtensils } from "react-icons/fa";
+import { FaFileImport, FaPlus, FaSearch, FaUtensils } from "react-icons/fa";
 import { MdLocalGroceryStore } from "react-icons/md";
 import LinkedAccountNotice from "@/components/LinkedAccountNotice";
 
@@ -76,6 +76,10 @@ export default async function Home({
             >
               <FaPlus aria-hidden="true" />
               Create a Recipe
+            </Link>
+            <Link href="/recipe/import" className="secondaryButton">
+              <FaFileImport aria-hidden="true" />
+              Import from a website
             </Link>
           </div>
         </div>

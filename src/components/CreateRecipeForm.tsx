@@ -10,15 +10,32 @@ import { getIngredients } from "@/lib/api/ingredients";
 import { createRecipe, updateRecipe } from "@/lib/api/recipes";
 import { getTags } from "@/lib/api/tags";
 import type { IngredientOption, RecipeDetailDTO } from "@/lib/api/types";
+
+/** What the form can open with: a saved recipe to edit, or an unsaved import draft. */
+export type RecipeFormInitial = Pick<RecipeDetailDTO, "title" | "ingredients" | "steps" | "tags"> &
+  Partial<
+    Pick<
+      RecipeDetailDTO,
+      | "description"
+      | "prepTimeMinutes"
+      | "cookTimeMinutes"
+      | "servings"
+      | "cuisine"
+      | "imageUrl"
+      | "published"
+      | "sourceUrl"
+      | "sourceName"
+    >
+  >;
 import { CUISINES } from "@/lib/cuisines";
 
 interface CreateRecipeFormProps {
   mode?: "create" | "edit";
   recipeId?: string;
-  initial?: RecipeDetailDTO;
+  initial?: RecipeFormInitial;
 }
 
-function toIngredientRows(recipe?: RecipeDetailDTO): IngredientRow[] {
+function toIngredientRows(recipe?: RecipeFormInitial): IngredientRow[] {
   if (!recipe?.ingredients.length) return [newIngredientRow()];
   return recipe.ingredients.map((ingredient) => ({
     key: crypto.randomUUID(),
@@ -26,7 +43,7 @@ function toIngredientRows(recipe?: RecipeDetailDTO): IngredientRow[] {
   }));
 }
 
-function toStepRows(recipe?: RecipeDetailDTO): StepRow[] {
+function toStepRows(recipe?: RecipeFormInitial): StepRow[] {
   if (!recipe?.steps.length) return [newStepRow()];
   return recipe.steps.map((step) => ({ key: crypto.randomUUID(), ...step }));
 }
@@ -93,6 +110,7 @@ export default function CreateRecipeForm({
           unit: row.unit,
           notes: row.notes,
           quantity: row.quantity,
+          rawText: row.rawText,
         })),
       steps: steps
         .filter((row) => row.instruction.trim() !== "")
@@ -103,6 +121,13 @@ export default function CreateRecipeForm({
         })),
       tags,
       published,
+      // Carried through untouched so an edit doesn't wipe it; the form has no image field yet.
+      imageUrl: initial?.imageUrl,
+      // Only an import's first save sets the source; the API ignores it on update.
+      ...(mode === "create" && {
+        sourceUrl: initial?.sourceUrl,
+        sourceName: initial?.sourceName,
+      }),
     };
 
     try {
@@ -238,6 +263,9 @@ export default function CreateRecipeForm({
           onChange={setIngredients}
           options={availableIngredients}
         />
+        <p className="mt-3 text-sm text-muted-foreground">
+          Pick ingredients from the list and give amounts to get nutrition estimates.
+        </p>
       </div>
 
       <div className="card mb-6 p-5 sm:p-6">

@@ -7,7 +7,14 @@ import MealPlanForm from "./MealPlanForm";
 import { deleteMealPlan } from "@/lib/api/mealPlans";
 import type { MealPlanRequest } from "@/lib/api/types";
 
-export default function MealPlanSettings({ id, plan }: { id: string; plan: MealPlanRequest }) {
+interface MealPlanSettingsProps {
+  id: string;
+  plan: MealPlanRequest;
+  /** Extra actions shown before Edit, hidden while editing. */
+  children?: React.ReactNode;
+}
+
+export default function MealPlanSettings({ id, plan, children }: MealPlanSettingsProps) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -38,7 +45,8 @@ export default function MealPlanSettings({ id, plan }: { id: string; plan: MealP
 
   return (
     <div className="flex flex-col items-end gap-2">
-      <div className="flex gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        {children}
         <button type="button" className="secondaryButton" onClick={() => setEditing(true)}>
           Edit
         </button>

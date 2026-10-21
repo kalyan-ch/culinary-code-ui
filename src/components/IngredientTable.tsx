@@ -28,6 +28,7 @@ const UNIT_OPTIONS = [
   "tsp",
   "cup",
   "oz",
+  "lb",
   "fl oz",
   "each",
   "clove",
@@ -121,6 +122,12 @@ export default function IngredientTable({
           onChange={(name) => updateRow(row.key, { name })}
           onSelect={(name) => selectIngredient(row, name)}
         />
+        {/* An imported row keeps its source line, so the parse can be checked against it. */}
+        {row.rawText && (
+          <p className="mt-1 truncate text-xs text-muted-foreground" title={row.rawText}>
+            Original: {row.rawText}
+          </p>
+        )}
       </td>
       <td className="px-2 py-3 align-middle">
         <input
