@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FaTrash } from "react-icons/fa";
 import { deleteRecipe } from "@/lib/api/recipes";
 
 export default function DeleteRecipeButton({ recipeId }: { recipeId: string }) {
@@ -25,11 +26,13 @@ export default function DeleteRecipeButton({ recipeId }: { recipeId: string }) {
   return (
     <button
       type="button"
-      className="dangerButton px-4 py-2.5"
+      className="dangerButton p-2"
       onClick={handleDelete}
       disabled={deleting}
+      aria-label="Delete recipe"
+      title="Delete recipe"
     >
-      {deleting ? "Deleting..." : "Delete"}
+      <FaTrash aria-hidden="true" />
     </button>
   );
 }
