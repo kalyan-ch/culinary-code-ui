@@ -48,7 +48,7 @@ export default function AuthForm({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(
-    initialError ?? null
+    initialError ?? null,
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   // Set when register hits a 409 — we point them at sign-in rather than signing them in.
@@ -87,13 +87,19 @@ export default function AuthForm({
       <h1 className="font-heading text-4xl">{text.heading}</h1>
       <p className="mt-2 mb-8 text-muted-foreground">
         {text.switchText}{" "}
-        <Link href={text.switchHref} className="font-medium text-primary underline">
+        <Link
+          href={text.switchHref}
+          className="font-medium text-primary underline"
+        >
           {text.switchLabel}
         </Link>
       </p>
 
       {duplicateEmail && (
-        <div className="card mb-6 border-accent/50 bg-accent/15 p-4 text-sm" role="alert">
+        <div
+          className="card mb-6 border-warn/50 bg-sel p-4 text-sm"
+          role="alert"
+        >
           You already have an account —{" "}
           <Link
             href={`/login?email=${encodeURIComponent(duplicateEmail)}`}
@@ -129,7 +135,9 @@ export default function AuthForm({
           required
         />
         {fieldErrors.email && (
-          <p className="mb-4 -mt-3 text-sm text-destructive">{fieldErrors.email}</p>
+          <p className="mb-4 -mt-3 text-sm text-destructive">
+            {fieldErrors.email}
+          </p>
         )}
 
         {mode === "register" && (
@@ -170,10 +178,16 @@ export default function AuthForm({
           required
         />
         {fieldErrors.password && (
-          <p className="mb-4 -mt-3 text-sm text-destructive">{fieldErrors.password}</p>
+          <p className="mb-4 -mt-3 text-sm text-destructive">
+            {fieldErrors.password}
+          </p>
         )}
 
-        <button type="submit" className="primaryButton w-full" disabled={submitting}>
+        <button
+          type="submit"
+          className="primaryButton w-full"
+          disabled={submitting}
+        >
           {submitting ? text.busy : text.submit}
         </button>
 

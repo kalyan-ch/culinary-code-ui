@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { FaPen, FaTrash } from "react-icons/fa";
-import { FieldError, FormAlert, toFormError, type FormErrorState } from "./FormErrors";
+import {
+  FieldError,
+  FormAlert,
+  toFormError,
+  type FormErrorState,
+} from "./FormErrors";
 import { removeEntry, updateEntry } from "@/lib/api/mealPlans";
 import { MEAL_TYPES, type MealPlanEntry } from "@/lib/api/types";
 import { formatDay } from "@/lib/dates";
@@ -26,7 +31,12 @@ const formFor = (entry: MealPlanEntry) => ({
   notes: entry.notes ?? "",
 });
 
-export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: MealPlanEntryItemProps) {
+export default function MealPlanEntryItem({
+  planId,
+  entry,
+  days,
+  slotLabel,
+}: MealPlanEntryItemProps) {
   const router = useRouter();
   const id = useId();
   const [editing, setEditing] = useState(false);
@@ -58,13 +68,17 @@ export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: Me
         mealType: form.mealType,
         servings: Number(form.servings),
         notes: form.notes.trim() || null,
-      })
+      }),
     );
   };
 
   const set =
     (field: keyof typeof form) =>
-    (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+    (
+      event: React.ChangeEvent<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >,
+    ) =>
       setForm({ ...form, [field]: event.target.value });
 
   // Re-reads the entry, which may have changed since this form was last open.
@@ -76,13 +90,21 @@ export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: Me
 
   if (editing) {
     return (
-      <form onSubmit={handleSave} className="flex flex-col gap-2 rounded-lg border border-border p-2 text-sm">
+      <form
+        onSubmit={handleSave}
+        className="flex flex-col gap-2 rounded-lg border border-border p-2 text-sm"
+      >
         <p className="font-medium break-words">{title}</p>
         <FormAlert message={error.message} />
         <label className="sr-only" htmlFor={`${id}-day`}>
           Day
         </label>
-        <select id={`${id}-day`} className="tableField" value={form.plannedDate} onChange={set("plannedDate")}>
+        <select
+          id={`${id}-day`}
+          className="tableField"
+          value={form.plannedDate}
+          onChange={set("plannedDate")}
+        >
           {days.map((day) => (
             <option key={day} value={day}>
               {formatDay(day)}
@@ -93,7 +115,12 @@ export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: Me
         <label className="sr-only" htmlFor={`${id}-meal`}>
           Meal
         </label>
-        <select id={`${id}-meal`} className="tableField capitalize" value={form.mealType} onChange={set("mealType")}>
+        <select
+          id={`${id}-meal`}
+          className="tableField capitalize"
+          value={form.mealType}
+          onChange={set("mealType")}
+        >
           {MEAL_TYPES.map((meal) => (
             <option key={meal} value={meal}>
               {meal}
@@ -116,12 +143,25 @@ export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: Me
         <label className="field-label mb-0" htmlFor={`${id}-notes`}>
           Notes
         </label>
-        <textarea id={`${id}-notes`} className="tableField" value={form.notes} onChange={set("notes")} />
+        <textarea
+          id={`${id}-notes`}
+          className="tableField"
+          value={form.notes}
+          onChange={set("notes")}
+        />
         <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" className="ghostButton px-3 py-1.5" onClick={() => setEditing(false)}>
+          <button
+            type="button"
+            className="ghostButton px-3 py-1.5"
+            onClick={() => setEditing(false)}
+          >
             Cancel
           </button>
-          <button type="submit" className="primaryButton px-3 py-1.5" disabled={busy}>
+          <button
+            type="submit"
+            className="primaryButton px-3 py-1.5"
+            disabled={busy}
+          >
             Save
           </button>
         </div>
@@ -134,11 +174,16 @@ export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: Me
       <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
           {entry.available && entry.recipeId ? (
-            <Link href={`/recipe/${entry.recipeId}`} className="font-medium break-words hover:underline">
+            <Link
+              href={`/recipe/${entry.recipeId}`}
+              className="font-medium break-words hover:underline"
+            >
               {entry.recipeTitle}
             </Link>
           ) : (
-            <span className="text-muted-foreground">Recipe no longer available</span>
+            <span className="text-muted-foreground">
+              Recipe no longer available
+            </span>
           )}
           {entry.available && (
             <span className="block text-muted-foreground">
@@ -146,7 +191,10 @@ export default function MealPlanEntryItem({ planId, entry, days, slotLabel }: Me
             </span>
           )}
           {entry.notes && (
-            <span className="block truncate text-muted-foreground" title={entry.notes}>
+            <span
+              className="block truncate text-muted-foreground"
+              title={entry.notes}
+            >
               {entry.notes}
             </span>
           )}

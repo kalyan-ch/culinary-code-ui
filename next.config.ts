@@ -6,6 +6,8 @@ import type { NextConfig } from "next";
 const API_ORIGIN = process.env.API_ORIGIN ?? "http://localhost:8090";
 
 const nextConfig: NextConfig = {
+  // The home service builds into its own folder so it never clobbers a running `next dev`.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   devIndicators: false,
   rewrites: async () => [
     { source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` },

@@ -1,110 +1,176 @@
-import Image from "next/image";
 import Link from "next/link";
-import kitchen from "public/kitchen.jpg";
-import { FaFileImport, FaPlus, FaSearch, FaUtensils } from "react-icons/fa";
-import { MdLocalGroceryStore } from "react-icons/md";
+import { LuArrowRight, LuLink, LuPlus, LuSearch } from "react-icons/lu";
 import LinkedAccountNotice from "@/components/LinkedAccountNotice";
+import RecipeCard from "@/components/RecipeCard";
+import TabBar from "@/components/TabBar";
+import { getCurrentUser } from "@/lib/api/auth";
+import { listRecipes } from "@/lib/api/recipes";
 
-const features = [
-  {
-    icon: <FaPlus aria-hidden="true" className="text-2xl text-primary" />,
-    title: "Create recipes",
-    description: "Capture ingredients, steps and notes for every dish you love.",
-    href: "/recipe/create",
-  },
-  {
-    icon: <FaSearch aria-hidden="true" className="text-2xl text-primary" />,
-    title: "Find anything fast",
-    description: "Search and filter your whole cookbook by cuisine or tag.",
-    href: "/search",
-  },
-  {
-    icon: <FaUtensils aria-hidden="true" className="text-2xl text-primary" />,
-    title: "Plan your meals",
-    description: "Line up the week's meals without the last-minute scramble.",
-    href: "/meal-plan",
-  },
-  {
-    icon: (
-      <MdLocalGroceryStore aria-hidden="true" className="text-2xl text-primary" />
-    ),
-    title: "Shop with a plan",
-    description: "Generate a grocery list straight from your meal plan.",
-    href: "/meal-plan/grocery-list",
-  },
-];
+const sectionTitle = "font-heading text-[30px] font-medium";
 
+/** Home B, the search-first cookbook (design handoff §3.1). Collections are left out until they exist. */
 export default async function Home({
   searchParams,
 }: {
   searchParams: Promise<{ linked?: string }>;
 }) {
   const { linked } = await searchParams;
+  const user = await getCurrentUser().catch(() => null);
+  // Signed in: their own recipes, newest first. Signed out: the newest published ones.
+  const recent = await listRecipes({
+    mine: Boolean(user),
+    size: 50,
+    sort: "createdAt,desc",
+  })
+    .then((page) => page.content)
+    .catch(() => []);
+
+  // Quick filters are the tags used most across those recipes.
+  const tagCounts = new Map<string, number>();
+  recent
+    .flatMap((r) => r.tags)
+    .forEach((tag) => tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1));
+  const quickTags = [...tagCounts]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([tag]) => tag);
 
   return (
-    <div>
+    <>
       {linked === "google" && <LinkedAccountNotice />}
-
-      <section className="relative overflow-hidden rounded-b-3xl">
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src={kitchen}
-            alt=""
-            fill
-            priority
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-[#14161a]/35" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#14161a]/95 via-[#14161a]/70 to-[#14161a]/30" />
-        </div>
-        <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col justify-center gap-6 px-6 py-24 text-[#edf2ee] sm:min-h-[70vh]">
-          <h1 className="font-heading text-5xl leading-tight sm:text-6xl">
-            Culinary Code
+      <div className="pageWrap flex flex-col gap-14 pt-14 pb-[72px] max-sm:gap-11 max-sm:pt-8 max-sm:pb-24">
+        <section
+          aria-labelledby="hero"
+          className="flex max-w-[820px] flex-col gap-6 max-sm:gap-4"
+        >
+          <h1
+            id="hero"
+            className="font-heading text-6xl leading-[1.05] font-medium tracking-[-0.015em] max-sm:text-[38px]"
+          >
+            What are we cooking tonight?
           </h1>
-          <p className="max-w-xl text-lg text-[#c8d6cc]">
-            Welcome to your cook book. Organize recipes, plan meals and shop
-            smarter — now start cooking.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/search" className="primaryButton">
-              <FaSearch aria-hidden="true" />
-              Browse Recipes
-            </Link>
-            <Link
-              href="/recipe/create"
-              className="secondaryButton"
+          <form
+            action="/search"
+            role="search"
+            className="flex h-16 items-center gap-2 rounded-full border border-border bg-surface py-0 pr-2 pl-[22px] shadow-[0_1px_2px_var(--shadow)] focus-within:border-primary"
+          >
+            <LuSearch
+              aria-hidden="true"
+              className="size-[22px] flex-none text-muted-foreground"
+              strokeWidth={2}
+            />
+            <input
+              type="search"
+              name="q"
+              aria-label={user ? "Search your recipes" : "Search recipes"}
+              placeholder="Search by dish, ingredient or tag"
+              className="h-full min-w-0 flex-1 bg-transparent text-[17px] outline-none focus-visible:outline-none"
+            />
+            <button
+              type="submit"
+              className="primaryButton min-h-11 px-[18px] text-[15px] max-sm:px-3.5"
+              aria-label="Search"
             >
-              <FaPlus aria-hidden="true" />
-              Create a Recipe
-            </Link>
-            <Link href="/recipe/import" className="secondaryButton">
-              <FaFileImport aria-hidden="true" />
-              Import from a website
-            </Link>
-          </div>
-        </div>
-      </section>
+              <span className="max-sm:hidden">Search</span>
+              <LuArrowRight
+                aria-hidden="true"
+                className="size-[18px] sm:hidden"
+              />
+            </button>
+          </form>
+          {quickTags.length > 0 && (
+            <div className="flex flex-wrap gap-2.5 max-sm:-mx-5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-1">
+              {quickTags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/search?tag=${encodeURIComponent(tag)}`}
+                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-[18px] text-[15px] font-medium whitespace-nowrap text-ink2 hover:border-primary hover:text-foreground"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
 
-      <section className="px-4 py-16 sm:px-6" aria-labelledby="features-heading">
-        <h2 id="features-heading" className="sr-only">
-          What you can do with Culinary Code
-        </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature) => (
-            <Link
-              key={feature.href}
-              href={feature.href}
-              className="card flex flex-col gap-3 p-6 transition-transform hover:-translate-y-0.5 hover:shadow-md"
-            >
-              {feature.icon}
-              <h3 className="font-heading text-xl">{feature.title}</h3>
-              <p className="text-sm text-muted-foreground">
-                {feature.description}
+        <section aria-labelledby="recent" className="flex flex-col gap-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="recent" className={sectionTitle}>
+              {user ? "Recently added" : "Recently shared"}
+            </h2>
+            {recent.length > 0 && (
+              <Link
+                href="/search"
+                className="link text-[15px] no-underline hover:underline"
+              >
+                See all
+              </Link>
+            )}
+          </div>
+          {recent.length > 0 ? (
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-5 gap-y-7 max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-6">
+              {recent.slice(0, 6).map((recipe) => (
+                <RecipeCard key={recipe.id} recipe={recipe} />
+              ))}
+            </div>
+          ) : (
+            <div className="card flex flex-col items-start gap-4 p-7">
+              <p className="font-heading text-[26px]">Your cookbook is empty</p>
+              <p className="help">
+                Add a recipe you love, or bring one in from a website.
               </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/recipe/create"
+                  className="primaryButton min-h-11 px-[18px] text-[15px]"
+                >
+                  <LuPlus aria-hidden="true" className="size-[18px]" /> Add
+                  recipe
+                </Link>
+                <Link href="/recipe/import" className="ghostButton">
+                  <LuLink aria-hidden="true" className="size-[18px]" /> Import
+                  from a link
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section
+          aria-labelledby="import"
+          className="flex flex-wrap items-center gap-6 rounded-[20px] bg-band p-8 max-sm:p-6"
+        >
+          <div className="flex flex-[1_1_280px] flex-col gap-1.5">
+            <h2 id="import" className={`${sectionTitle} text-[28px]`}>
+              Found a recipe online?
+            </h2>
+            <p className="text-[15px] leading-normal text-soft">
+              Paste the link and we&apos;ll bring the ingredients and steps into
+              your cookbook.
+            </p>
+          </div>
+          <form
+            action="/recipe/import"
+            className="flex flex-[1_1_340px] flex-wrap gap-2.5"
+          >
+            <input
+              type="url"
+              name="url"
+              required
+              aria-label="Recipe web address"
+              placeholder="https://"
+              className="h-12 min-w-0 flex-[1_1_200px] rounded-full border border-band-line bg-surface px-[18px] outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              className="primaryButton min-h-12 px-[18px] text-[15px]"
+            >
+              Import
+            </button>
+          </form>
+        </section>
+      </div>
+      <TabBar />
+    </>
   );
 }

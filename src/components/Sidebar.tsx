@@ -8,7 +8,11 @@ interface SidebarProps {
   activeTag?: string;
 }
 
-export default async function Sidebar({ q, activeCuisine, activeTag }: SidebarProps) {
+export default async function Sidebar({
+  q,
+  activeCuisine,
+  activeTag,
+}: SidebarProps) {
   const tags = await getTags().catch(() => []);
 
   // Defined here so every filter link keeps the current title search.
@@ -29,7 +33,9 @@ export default async function Sidebar({ q, activeCuisine, activeTag }: SidebarPr
           <Link
             href={buildHref(undefined, activeTag)}
             className={`text-sm ${
-              !activeCuisine ? "font-medium text-primary" : "text-surface-foreground"
+              !activeCuisine
+                ? "font-medium text-primary"
+                : "text-surface-foreground"
             }`}
           >
             All cuisines
@@ -37,7 +43,10 @@ export default async function Sidebar({ q, activeCuisine, activeTag }: SidebarPr
           {CUISINES.map((cuisine) => (
             <Link
               key={cuisine}
-              href={buildHref(activeCuisine === cuisine ? undefined : cuisine, activeTag)}
+              href={buildHref(
+                activeCuisine === cuisine ? undefined : cuisine,
+                activeTag,
+              )}
               className={`text-sm ${
                 activeCuisine === cuisine
                   ? "font-medium text-primary"
@@ -57,7 +66,10 @@ export default async function Sidebar({ q, activeCuisine, activeTag }: SidebarPr
             {tags.map((tag) => (
               <Link
                 key={tag.id}
-                href={buildHref(activeCuisine, activeTag === tag.name ? undefined : tag.name)}
+                href={buildHref(
+                  activeCuisine,
+                  activeTag === tag.name ? undefined : tag.name,
+                )}
                 className={`chip ${
                   activeTag === tag.name ? "border-primary bg-primary/20" : ""
                 }`}

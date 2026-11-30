@@ -57,14 +57,22 @@ export default function Combobox({
   const [activeIndex, setActiveIndex] = useState(-1);
   // The list is anchored in viewport coordinates because the ingredient table scrolls
   // horizontally, and an absolutely positioned dropdown inside that wrapper gets clipped.
-  const [anchor, setAnchor] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [anchor, setAnchor] = useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const suggestions = useMemo(() => suggestionsFor(options, value), [options, value]);
+  const suggestions = useMemo(
+    () => suggestionsFor(options, value),
+    [options, value],
+  );
   const isNewName =
-    value.trim() !== "" && !options.some((o) => o.toLowerCase() === value.trim().toLowerCase());
+    value.trim() !== "" &&
+    !options.some((o) => o.toLowerCase() === value.trim().toLowerCase());
 
   const close = () => {
     setIsOpen(false);
@@ -76,13 +84,18 @@ export default function Combobox({
 
     const place = () => {
       const rect = inputRef.current?.getBoundingClientRect();
-      if (rect) setAnchor({ top: rect.bottom + 4, left: rect.left, width: rect.width });
+      if (rect)
+        setAnchor({ top: rect.bottom + 4, left: rect.left, width: rect.width });
     };
     place();
 
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (!inputRef.current?.contains(target) && !listRef.current?.contains(target)) close();
+      if (
+        !inputRef.current?.contains(target) &&
+        !listRef.current?.contains(target)
+      )
+        close();
     };
 
     // Capture, so scrolling the table wrapper repositions the list rather than leaving it
@@ -164,7 +177,8 @@ export default function Combobox({
 
       {isNewName && (
         <p className="border-t border-border px-3 py-2 text-muted-foreground">
-          Not in the list — &ldquo;{value.trim()}&rdquo; will be added as your own ingredient.
+          Not in the list — &ldquo;{value.trim()}&rdquo; will be added as your
+          own ingredient.
         </p>
       )}
 
@@ -186,7 +200,9 @@ export default function Combobox({
         aria-controls={isOpen ? listboxId : undefined}
         aria-autocomplete="list"
         aria-activedescendant={
-          isOpen && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
+          isOpen && activeIndex >= 0
+            ? `${listboxId}-option-${activeIndex}`
+            : undefined
         }
         aria-label={ariaLabel}
         autoFocus={autoFocus}
@@ -201,7 +217,9 @@ export default function Combobox({
         onFocus={() => setIsOpen(true)}
         onKeyDown={handleKeyDown}
       />
-      {isOpen && typeof document !== "undefined" && createPortal(list, document.body)}
+      {isOpen &&
+        typeof document !== "undefined" &&
+        createPortal(list, document.body)}
     </>
   );
 }

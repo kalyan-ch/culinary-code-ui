@@ -14,7 +14,11 @@ interface MealPlanSettingsProps {
   children?: React.ReactNode;
 }
 
-export default function MealPlanSettings({ id, plan, children }: MealPlanSettingsProps) {
+export default function MealPlanSettings({
+  id,
+  plan,
+  children,
+}: MealPlanSettingsProps) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -38,7 +42,11 @@ export default function MealPlanSettings({ id, plan, children }: MealPlanSetting
   if (editing) {
     return (
       <div className="card w-full p-5">
-        <MealPlanForm planId={id} initial={plan} onDone={() => setEditing(false)} />
+        <MealPlanForm
+          planId={id}
+          initial={plan}
+          onDone={() => setEditing(false)}
+        />
       </div>
     );
   }
@@ -47,7 +55,11 @@ export default function MealPlanSettings({ id, plan, children }: MealPlanSetting
     <div className="flex flex-col items-end gap-2">
       <div className="flex flex-wrap justify-end gap-2">
         {children}
-        <button type="button" className="secondaryButton" onClick={() => setEditing(true)}>
+        <button
+          type="button"
+          className="secondaryButton"
+          onClick={() => setEditing(true)}
+        >
           Edit
         </button>
         <button

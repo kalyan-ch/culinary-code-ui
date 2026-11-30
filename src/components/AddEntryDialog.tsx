@@ -3,7 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { FaPlus } from "react-icons/fa";
-import { FieldError, FormAlert, toFormError, type FormErrorState } from "./FormErrors";
+import {
+  FieldError,
+  FormAlert,
+  toFormError,
+  type FormErrorState,
+} from "./FormErrors";
 import RecipePicker from "./RecipePicker";
 import { addEntry } from "@/lib/api/mealPlans";
 import type { MealType, RecipeDTO } from "@/lib/api/types";
@@ -18,7 +23,12 @@ interface AddEntryDialogProps {
 
 const NO_ERRORS: FormErrorState = { fields: {} };
 
-export default function AddEntryDialog({ planId, plannedDate, mealType, slotLabel }: AddEntryDialogProps) {
+export default function AddEntryDialog({
+  planId,
+  plannedDate,
+  mealType,
+  slotLabel,
+}: AddEntryDialogProps) {
   const router = useRouter();
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -128,10 +138,18 @@ export default function AddEntryDialog({ planId, plannedDate, mealType, slotLabe
               <FieldError message={error.fields.notes} />
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" className="ghostButton" onClick={() => dialogRef.current?.close()}>
+              <button
+                type="button"
+                className="ghostButton"
+                onClick={() => dialogRef.current?.close()}
+              >
                 Cancel
               </button>
-              <button type="submit" className="primaryButton px-4 py-2.5" disabled={saving}>
+              <button
+                type="submit"
+                className="primaryButton px-4 py-2.5"
+                disabled={saving}
+              >
                 {saving ? "Adding..." : "Add"}
               </button>
             </div>

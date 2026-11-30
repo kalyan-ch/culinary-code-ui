@@ -14,7 +14,8 @@ export default function LinkedAccountNotice() {
       role="status"
     >
       <p className="flex-1">
-        We&apos;ve connected your Google account to your existing Culinary Code account.
+        We&apos;ve connected your Google account to your existing Culinary Code
+        account.
       </p>
       <button
         type="button"

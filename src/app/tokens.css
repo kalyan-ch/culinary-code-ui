@@ -1,0 +1,136 @@
+/* From the "Culinary Code design handoff" artifact (tokens/tokens.css), unchanged apart from this header. Culinary Code design tokens: light + dark, following the device by default.
+ * Usage: <html data-theme="system|light|dark">. "system" (or no attribute) follows prefers-color-scheme.
+ * Persist the user's choice in localStorage under "cc-theme" and set data-theme before first paint.
+ * Fonts: loaded by next/font in layout.tsx (Newsreader display, Inter UI).
+ */
+:root,
+[data-theme="light"] {
+  --bg: #F6F1E7;
+  --surface: #FFFDF8;
+  --line: #E4DBCB;
+  --line2: #D9CDB8;
+  --ink: #1E1B16;
+  --ink2: #3A342C;
+  --soft: #4A433A;
+  --muted: #6B6358;
+  --accent: #C2412D;
+  --accent-h: #A93623;
+  --on-accent: #FFFFFF;
+  --link: #B33A27;
+  --link-h: #8E2C1D;
+  --tag: #9A3423;
+  --ph: #EADFCC;
+  --ph-ic: #A08C6C;
+  --band: #F1DCCF;
+  --band-line: #D9B9A6;
+  --c1: #F1DCCF;
+  --c2: #E3E6D3;
+  --c3: #F3E6C4;
+  --c4: #DCE4E6;
+  --avatar: #1E1B16;
+  --on-avatar: #F6F1E7;
+  --shadow: rgba(30,27,22,.06);
+  --field: #FFFDF8;
+  --sel: #FBEAE4;
+  --ok: #2F6B43;
+  --warn: #8A5A00;
+  --m2: #C98F1E;
+  --m3: #3F78BA;
+  --disabled: #B5AB9C;
+  --danger: #B3261E;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #171513;
+  --surface: #211E1A;
+  --line: #2F2A24;
+  --line2: #40382F;
+  --ink: #F3EDE3;
+  --ink2: #E2D9CB;
+  --soft: #C4B9A9;
+  --muted: #A89E90;
+  --accent: #E2644D;
+  --accent-h: #EA7A65;
+  --on-accent: #1A0F0C;
+  --link: #F08A74;
+  --link-h: #F6A897;
+  --tag: #F08A74;
+  --ph: #2A2520;
+  --ph-ic: #7A6C5A;
+  --band: #2A1D18;
+  --band-line: #4A3328;
+  --c1: #33231D;
+  --c2: #252A1F;
+  --c3: #30291A;
+  --c4: #1D272A;
+  --avatar: #F3EDE3;
+  --on-avatar: #171513;
+  --shadow: rgba(0,0,0,.3);
+  --field: #1B1916;
+  --sel: #2E1E19;
+  --ok: #8FD6A8;
+  --warn: #F2C46D;
+  --m2: #E8C26B;
+  --m3: #86B6F0;
+  --disabled: #5E5A52;
+  --danger: #F28B82;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171513;
+    --surface: #211E1A;
+    --line: #2F2A24;
+    --line2: #40382F;
+    --ink: #F3EDE3;
+    --ink2: #E2D9CB;
+    --soft: #C4B9A9;
+    --muted: #A89E90;
+    --accent: #E2644D;
+    --accent-h: #EA7A65;
+    --on-accent: #1A0F0C;
+    --link: #F08A74;
+    --link-h: #F6A897;
+    --tag: #F08A74;
+    --ph: #2A2520;
+    --ph-ic: #7A6C5A;
+    --band: #2A1D18;
+    --band-line: #4A3328;
+    --c1: #33231D;
+    --c2: #252A1F;
+    --c3: #30291A;
+    --c4: #1D272A;
+    --avatar: #F3EDE3;
+    --on-avatar: #171513;
+    --shadow: rgba(0,0,0,.3);
+    --field: #1B1916;
+    --sel: #2E1E19;
+    --ok: #8FD6A8;
+    --warn: #F2C46D;
+    --m2: #E8C26B;
+    --m3: #86B6F0;
+    --disabled: #5E5A52;
+    --danger: #F28B82;
+    color-scheme: dark;
+  }
+}
+
+:root {
+  /* Type */
+  --font-display: "Newsreader", Georgia, serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  /* Radii */
+  --radius-pill: 999px;   /* buttons, chips, segmented controls, search */
+  --radius-card: 20px;    /* form cards (16px on phones) */
+  --radius-panel: 18px;   /* side panels */
+  --radius-tile: 16px;    /* collection tiles, photo drop zone */
+  --radius-media: 14px;   /* recipe images, option cards */
+  --radius-input: 12px;   /* text inputs, selects */
+  /* Layout */
+  --content-max: 1240px;  /* app shell; wizard body uses 1160px */
+  --gutter: 32px;         /* 20px below 760px */
+  --breakpoint-phone: 760px;
+  --tap-min: 44px;
+}

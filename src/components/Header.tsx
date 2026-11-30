@@ -2,136 +2,133 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import {
-  FaBars,
-  FaFileImport,
-  FaPlus,
-  FaSearch,
-  FaUtensils,
-} from "react-icons/fa";
-import { FaX } from "react-icons/fa6";
-import { MdLocalGroceryStore } from "react-icons/md";
-import { TbChefHat } from "react-icons/tb";
+import { useEffect, useRef, useState } from "react";
+import { LuChefHat, LuPlus } from "react-icons/lu";
+import ThemeControl from "./ThemeControl";
 import { useSession } from "@/lib/session";
 
-const menuItems = [
-  { icon: <FaPlus aria-hidden="true" />, title: "Create", path: "/recipe/create" },
-  { icon: <FaFileImport aria-hidden="true" />, title: "Import", path: "/recipe/import" },
-  { icon: <FaUtensils aria-hidden="true" />, title: "Meal Plan", path: "/meal-plan" },
-  { icon: <FaSearch aria-hidden="true" />, title: "Search", path: "/search" },
+const GROCERIES = "/meal-plan/grocery-list";
+
+export const NAV = [
   {
-    icon: <MdLocalGroceryStore aria-hidden="true" />,
-    title: "Grocery List",
-    path: "/meal-plan/grocery-list",
+    title: "Cookbook",
+    path: "/",
+    current: (p: string) =>
+      p === "/" || p.startsWith("/search") || p.startsWith("/recipe"),
+  },
+  {
+    title: "Meal plan",
+    path: "/meal-plan",
+    current: (p: string) =>
+      p.startsWith("/meal-plan") && !p.startsWith(GROCERIES),
+  },
+  {
+    title: "Grocery list",
+    path: GROCERIES,
+    current: (p: string) => p.startsWith(GROCERIES),
   },
 ];
 
-function AuthControls() {
+function Account() {
   const { user, loading, logout } = useSession();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
-  if (loading) return null;
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent | KeyboardEvent) => {
+      if (
+        event instanceof KeyboardEvent
+          ? event.key === "Escape"
+          : !ref.current?.contains(event.target as Node)
+      )
+        setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
 
-  return user ? (
-    <div className="flex items-center gap-3">
-      <span className="text-sm font-medium text-surface-foreground">
-        {user.displayName}
-      </span>
-      <button type="button" className="ghostButton px-3 py-1.5 text-sm" onClick={logout}>
-        Sign out
+  if (loading) return <span className="size-10 flex-none" />;
+  if (!user) {
+    return (
+      <Link href="/login" className="ghostButton">
+        Sign in
+      </Link>
+    );
+  }
+
+  return (
+    <div ref={ref} className="relative flex-none">
+      <button
+        type="button"
+        aria-label={`Account: ${user.displayName}`}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="size-10 rounded-full bg-avatar text-[15px] font-semibold text-on-avatar"
+      >
+        {user.displayName.charAt(0).toUpperCase()}
       </button>
+      {open && (
+        <div className="card absolute top-12 right-0 z-50 flex w-56 flex-col gap-2 p-4 shadow-lg">
+          <p className="truncate font-medium">{user.displayName}</p>
+          <button type="button" className="ghostButton" onClick={logout}>
+            Sign out
+          </button>
+        </div>
+      )}
     </div>
-  ) : (
-    <Link href="/login" className="ghostButton px-3 py-1.5 text-sm">
-      Sign in
-    </Link>
   );
 }
 
 export default function Header() {
-  const [showMenu, setShowMenu] = useState(false);
   const pathname = usePathname();
 
-  // Close the mobile menu on route change
-  useEffect(() => {
-    setShowMenu(false);
-  }, [pathname]);
-
-  const isActive = (path: string) => pathname === path;
-
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/95 backdrop-blur">
-      <div className="container relative mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <Link href="/" className="menuLink font-heading text-xl text-primary">
-          <TbChefHat className="mt-0.5 shrink-0" aria-hidden="true" />
+    <header className="border-b border-line">
+      <div className="pageWrap flex items-center gap-6 py-3 max-sm:gap-3">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 font-heading text-2xl font-semibold whitespace-nowrap text-foreground max-sm:text-xl"
+        >
+          <LuChefHat aria-hidden="true" className="size-6 text-primary" />
           Culinary Code
         </Link>
-
-        <div className="hidden items-center gap-3 md:flex">
-          <nav aria-label="Primary">
-            <ul className="flex items-center gap-1">
-              {menuItems.map((item) => (
-                <li key={item.path}>
-                  <Link
-                    href={item.path}
-                    aria-current={isActive(item.path) ? "page" : undefined}
-                    className={`menuLink rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-muted ${
-                      isActive(item.path)
-                        ? "text-primary"
-                        : "text-surface-foreground"
-                    }`}
-                  >
-                    <span className="mt-0.5">{item.icon}</span>
-                    {item.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <AuthControls />
-        </div>
-
-        <button
-          type="button"
-          className="ghostButton px-3 py-2 md:hidden"
-          aria-expanded={showMenu}
-          aria-controls="mobile-menu"
-          aria-label={showMenu ? "Close menu" : "Open menu"}
-          onClick={() => setShowMenu((v) => !v)}
-        >
-          {showMenu ? <FaX aria-hidden="true" /> : <FaBars aria-hidden="true" />}
-        </button>
-      </div>
-
-      {showMenu && (
-        <nav
-          id="mobile-menu"
-          aria-label="Primary"
-          className="border-t border-border md:hidden"
-        >
-          <ul className="flex flex-col px-4 py-2">
-            {menuItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  href={item.path}
-                  aria-current={isActive(item.path) ? "page" : undefined}
-                  className={`menuLink rounded-lg px-2 py-3 text-base font-medium transition-colors hover:bg-muted ${
-                    isActive(item.path)
-                      ? "text-primary"
-                      : "text-surface-foreground"
-                  }`}
-                >
-                  <span className="mt-0.5">{item.icon}</span>
-                  {item.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="border-t border-border px-4 py-3">
-            <AuthControls />
-          </div>
+        <nav aria-label="Main" className="ml-auto flex gap-5 max-sm:hidden">
+          {NAV.map((item) => {
+            const current = item.current(pathname);
+            return (
+              <Link
+                key={item.path}
+                href={item.path}
+                aria-current={current ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center px-1 text-[15px] font-medium hover:text-foreground ${
+                  current
+                    ? "text-foreground shadow-[inset_0_-2px_0_var(--accent)]"
+                    : "text-soft"
+                }`}
+              >
+                {item.title}
+              </Link>
+            );
+          })}
         </nav>
-      )}
+        {pathname === "/" && (
+          <Link
+            href="/recipe/create"
+            className="primaryButton min-h-11 px-[18px] text-[15px] max-sm:hidden"
+          >
+            <LuPlus aria-hidden="true" className="size-[18px]" /> Add recipe
+          </Link>
+        )}
+        <div className="flex items-center gap-6 max-sm:ml-auto max-sm:gap-3">
+          <ThemeControl />
+          <Account />
+        </div>
+      </div>
     </header>
   );
 }

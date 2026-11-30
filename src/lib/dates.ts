@@ -45,8 +45,3 @@ export function today() {
     .map((part) => String(part).padStart(2, "0"))
     .join("-");
 }
-
-export function thisMonday() {
-  const day = today();
-  return addDays(day, -((new Date(Date.parse(day)).getUTCDay() + 6) % 7));
-}

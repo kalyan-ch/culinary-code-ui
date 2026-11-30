@@ -29,7 +29,9 @@ export default async function ViewRecipe({
     <div className="container mx-auto max-w-3xl px-4 py-10 sm:py-14">
       <div className="mb-6 flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-3xl break-words sm:text-4xl">{recipe.title}</h1>
+          <h1 className="font-heading text-3xl break-words sm:text-4xl">
+            {recipe.title}
+          </h1>
           {recipe.description && (
             <p className="mt-2 text-muted-foreground">{recipe.description}</p>
           )}
@@ -61,8 +63,10 @@ export default async function ViewRecipe({
           <span className="flex items-center gap-1.5">
             <FaClock aria-hidden="true" />
             {[
-              recipe.prepTimeMinutes != null && `${recipe.prepTimeMinutes} min prep`,
-              recipe.cookTimeMinutes != null && `${recipe.cookTimeMinutes} min cook`,
+              recipe.prepTimeMinutes != null &&
+                `${recipe.prepTimeMinutes} min prep`,
+              recipe.cookTimeMinutes != null &&
+                `${recipe.cookTimeMinutes} min cook`,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -83,7 +87,11 @@ export default async function ViewRecipe({
       {recipe.tags.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">
           {recipe.tags.map((tag) => (
-            <Link key={tag} href={`/search?tag=${encodeURIComponent(tag)}`} className="chip">
+            <Link
+              key={tag}
+              href={`/search?tag=${encodeURIComponent(tag)}`}
+              className="chip"
+            >
               {tag}
             </Link>
           ))}
@@ -101,7 +109,10 @@ export default async function ViewRecipe({
                 </span>{" "}
                 {ingredient.name}
                 {ingredient.notes && (
-                  <span className="text-muted-foreground"> — {ingredient.notes}</span>
+                  <span className="text-muted-foreground">
+                    {" "}
+                    — {ingredient.notes}
+                  </span>
                 )}
               </li>
             ))}
@@ -117,11 +128,16 @@ export default async function ViewRecipe({
           <ol className="flex flex-col gap-3">
             {recipe.steps.map((step) => (
               <li key={step.stepNumber} className="flex gap-3 text-sm">
-                <span className="font-heading text-primary">{step.stepNumber}.</span>
+                <span className="font-heading text-primary">
+                  {step.stepNumber}.
+                </span>
                 <span>
                   {step.instruction}
                   {step.timerMinutes != null && (
-                    <span className="text-muted-foreground"> ({step.timerMinutes} min)</span>
+                    <span className="text-muted-foreground">
+                      {" "}
+                      ({step.timerMinutes} min)
+                    </span>
                   )}
                 </span>
               </li>

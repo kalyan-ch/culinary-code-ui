@@ -12,7 +12,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       mode="login"
       defaultEmail={email}
       initialError={
-        error === "oauth" ? "Google sign-in didn't complete. Please try again." : undefined
+        error === "oauth"
+          ? "Google sign-in didn't complete. Please try again."
+          : undefined
       }
     />
   );

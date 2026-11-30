@@ -15,12 +15,19 @@ interface RecipePickerProps {
 // types — and needs a recipe id back, since titles aren't unique.
 const DEBOUNCE_MS = 250;
 
-export default function RecipePicker({ id, value, onChange, invalid }: RecipePickerProps) {
+export default function RecipePicker({
+  id,
+  value,
+  onChange,
+  invalid,
+}: RecipePickerProps) {
   const listboxId = `${useId()}-listbox`;
   const [query, setQuery] = useState("");
   // Tagged with the query it answers, so a stale response can't pass for the current one.
   // `recipes` is undefined when the search failed.
-  const [results, setResults] = useState<{ q: string; recipes?: RecipeDTO[] }>({ q: "" });
+  const [results, setResults] = useState<{ q: string; recipes?: RecipeDTO[] }>({
+    q: "",
+  });
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const q = query.trim();
@@ -58,10 +65,15 @@ export default function RecipePicker({ id, value, onChange, invalid }: RecipePic
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && recipes.length > 0) {
+    if (
+      (event.key === "ArrowDown" || event.key === "ArrowUp") &&
+      recipes.length > 0
+    ) {
       event.preventDefault();
       const step = event.key === "ArrowDown" ? 1 : -1;
-      setActiveIndex((current) => (current + step + recipes.length) % recipes.length);
+      setActiveIndex(
+        (current) => (current + step + recipes.length) % recipes.length,
+      );
     } else if (event.key === "Enter") {
       // Enter in the search box picks a result; it must never submit the entry form.
       event.preventDefault();
@@ -78,9 +90,15 @@ export default function RecipePicker({ id, value, onChange, invalid }: RecipePic
       <div className="flex items-center justify-between gap-2 rounded-lg border border-border p-2.5">
         <span className="min-w-0 break-words">
           {value.title}
-          {value.cuisine && <span className="text-muted-foreground"> · {value.cuisine}</span>}
+          {value.cuisine && (
+            <span className="text-muted-foreground"> · {value.cuisine}</span>
+          )}
         </span>
-        <button type="button" className="ghostButton px-3 py-1.5 text-sm" onClick={() => onChange(null)}>
+        <button
+          type="button"
+          className="ghostButton px-3 py-1.5 text-sm"
+          onClick={() => onChange(null)}
+        >
           Change
         </button>
       </div>
@@ -99,7 +117,9 @@ export default function RecipePicker({ id, value, onChange, invalid }: RecipePic
         aria-controls={listboxId}
         aria-autocomplete="list"
         aria-invalid={invalid || undefined}
-        aria-activedescendant={recipes[activeIndex] ? `${listboxId}-${activeIndex}` : undefined}
+        aria-activedescendant={
+          recipes[activeIndex] ? `${listboxId}-${activeIndex}` : undefined
+        }
         className="tableField"
         placeholder="Search by title…"
         value={query}
@@ -109,7 +129,12 @@ export default function RecipePicker({ id, value, onChange, invalid }: RecipePic
         }}
         onKeyDown={handleKeyDown}
       />
-      <div id={listboxId} role="listbox" aria-label="Recipes" className="mt-1 max-h-56 overflow-auto">
+      <div
+        id={listboxId}
+        role="listbox"
+        aria-label="Recipes"
+        className="mt-1 max-h-56 overflow-auto"
+      >
         {recipes.map((recipe, index) => (
           <button
             key={recipe.id}
@@ -127,10 +152,15 @@ export default function RecipePicker({ id, value, onChange, invalid }: RecipePic
             <span className="min-w-0 break-words">
               {recipe.title}
               {recipe.cuisine && (
-                <span className="text-muted-foreground"> · {recipe.cuisine}</span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  · {recipe.cuisine}
+                </span>
               )}
             </span>
-            {recipe.owned && <span className="chip shrink-0 text-xs">Yours</span>}
+            {recipe.owned && (
+              <span className="chip shrink-0 text-xs">Yours</span>
+            )}
           </button>
         ))}
       </div>

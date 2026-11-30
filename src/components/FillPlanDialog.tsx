@@ -3,11 +3,22 @@
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { FaMagic } from "react-icons/fa";
-import { FieldError, FormAlert, toFormError, type FormErrorState } from "./FormErrors";
+import {
+  FieldError,
+  FormAlert,
+  toFormError,
+  type FormErrorState,
+} from "./FormErrors";
 import { fillMealPlan } from "@/lib/api/mealPlans";
-import { MEAL_TYPES, type MealPlanFillResult, type MealType } from "@/lib/api/types";
+import {
+  MEAL_TYPES,
+  TARGETS,
+  type MealPlanFillResult,
+  type MealType,
+} from "@/lib/api/types";
 import { CUISINES } from "@/lib/cuisines";
 import { formatDay, today } from "@/lib/dates";
+import { plural } from "@/lib/recipe";
 
 interface FillPlanDialogProps {
   planId: string;
@@ -21,15 +32,37 @@ interface FillPlanDialogProps {
 
 const NO_ERRORS: FormErrorState = { fields: {} };
 
-const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+const EMPTY_TARGETS = Object.fromEntries(
+  TARGETS.map((t) => [t.field, ""]),
+) as Record<(typeof TARGETS)[number]["field"], string>;
 
-export default function FillPlanDialog({ planId, startDate, endDate, tags, canFill }: FillPlanDialogProps) {
+const describe = (
+  miss: MealPlanFillResult["offTarget"][number]["missed"][number],
+) => {
+  const t = TARGETS.find((target) => target.key === miss.nutrient)!;
+  return `${t.label.toLowerCase()} ≈ ${miss.actual} of ${miss.target} ${t.unit}`;
+};
+
+export default function FillPlanDialog({
+  planId,
+  startDate,
+  endDate,
+  tags,
+  canFill,
+}: FillPlanDialogProps) {
   const router = useRouter();
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [mealTypes, setMealTypes] = useState<MealType[]>(["dinner"]);
-  const [form, setForm] = useState({ from: "", to: "", tag: "", cuisine: "", maxTotalMinutes: "", dailyKcalTarget: "" });
+  const [form, setForm] = useState({
+    from: "",
+    to: "",
+    tag: "",
+    cuisine: "",
+    maxTotalMinutes: "",
+    ...EMPTY_TARGETS,
+  });
   const [includePublished, setIncludePublished] = useState(false);
   const [error, setError] = useState(NO_ERRORS);
   const [result, setResult] = useState<MealPlanFillResult>();
@@ -39,7 +72,14 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
     // today() runs here, in the browser, so "from" is the viewer's day rather than the server's.
     const now = today();
     setMealTypes(["dinner"]);
-    setForm({ from: now > startDate ? now : startDate, to: endDate, tag: "", cuisine: "", maxTotalMinutes: "", dailyKcalTarget: "" });
+    setForm({
+      from: now > startDate ? now : startDate,
+      to: endDate,
+      tag: "",
+      cuisine: "",
+      maxTotalMinutes: "",
+      ...EMPTY_TARGETS,
+    });
     setIncludePublished(false);
     setError(NO_ERRORS);
     setResult(undefined);
@@ -47,12 +87,17 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
     dialogRef.current?.showModal();
   };
 
-  const set = (field: keyof typeof form) =>
+  const set =
+    (field: keyof typeof form) =>
     (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setForm({ ...form, [field]: event.target.value });
 
   const toggleMeal = (meal: MealType) =>
-    setMealTypes(mealTypes.includes(meal) ? mealTypes.filter((m) => m !== meal) : [...mealTypes, meal]);
+    setMealTypes(
+      mealTypes.includes(meal)
+        ? mealTypes.filter((m) => m !== meal)
+        : [...mealTypes, meal],
+    );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -73,9 +118,16 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
           includePublished,
           tag: form.tag || undefined,
           cuisine: form.cuisine || undefined,
-          maxTotalMinutes: form.maxTotalMinutes ? Number(form.maxTotalMinutes) : undefined,
-          dailyKcalTarget: form.dailyKcalTarget ? Number(form.dailyKcalTarget) : undefined,
-        })
+          maxTotalMinutes: form.maxTotalMinutes
+            ? Number(form.maxTotalMinutes)
+            : undefined,
+          ...Object.fromEntries(
+            TARGETS.map((t) => [
+              t.field,
+              form[t.field] ? Number(form[t.field]) : undefined,
+            ]),
+          ),
+        }),
       );
       router.refresh();
     } catch (err) {
@@ -116,10 +168,13 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
               <legend className="field-label">Meals</legend>
               <div className="flex flex-wrap gap-x-4 gap-y-2">
                 {MEAL_TYPES.map((meal) => (
-                  <label key={meal} className="flex items-center gap-2 capitalize">
+                  <label
+                    key={meal}
+                    className="flex items-center gap-2 capitalize"
+                  >
                     <input
                       type="checkbox"
-                      className="size-4 accent-[var(--primary)]"
+                      className="size-4 accent-[var(--accent)]"
                       checked={mealTypes.includes(meal)}
                       onChange={() => toggleMeal(meal)}
                     />
@@ -132,7 +187,7 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
-                className="size-4 accent-[var(--primary)]"
+                className="size-4 accent-[var(--accent)]"
                 checked={includePublished}
                 onChange={(event) => setIncludePublished(event.target.checked)}
               />
@@ -143,7 +198,12 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
                 <label htmlFor={`${id}-tag`} className="field-label">
                   Tag
                 </label>
-                <select id={`${id}-tag`} className="tableField" value={form.tag} onChange={set("tag")}>
+                <select
+                  id={`${id}-tag`}
+                  className="tableField"
+                  value={form.tag}
+                  onChange={set("tag")}
+                >
                   <option value="">Any</option>
                   {tags.map((tag) => (
                     <option key={tag} value={tag}>
@@ -157,7 +217,12 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
                 <label htmlFor={`${id}-cuisine`} className="field-label">
                   Cuisine
                 </label>
-                <select id={`${id}-cuisine`} className="tableField" value={form.cuisine} onChange={set("cuisine")}>
+                <select
+                  id={`${id}-cuisine`}
+                  className="tableField"
+                  value={form.cuisine}
+                  onChange={set("cuisine")}
+                >
                   <option value="">Any</option>
                   {CUISINES.map((cuisine) => (
                     <option key={cuisine} value={cuisine}>
@@ -217,23 +282,36 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
                 />
                 <FieldError message={error.fields.maxTotalMinutes} />
               </div>
-              <div>
-                <label htmlFor={`${id}-kcal`} className="field-label">
-                  Daily calories (per person)
-                </label>
-                <input
-                  id={`${id}-kcal`}
-                  type="number"
-                  min={1}
-                  step={1}
-                  className="tableField"
-                  placeholder="Any"
-                  value={form.dailyKcalTarget}
-                  onChange={set("dailyKcalTarget")}
-                />
-                <FieldError message={error.fields.dailyKcalTarget} />
-              </div>
             </div>
+            <fieldset>
+              <legend className="field-label">
+                Daily targets per person (optional)
+              </legend>
+              <p className="mb-2 text-sm text-muted-foreground">
+                Each day aims at all the targets you set at once. Recipes
+                without full nutrition data are left out.
+              </p>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {TARGETS.map((t) => (
+                  <div key={t.field}>
+                    <label htmlFor={`${id}-${t.field}`} className="field-label">
+                      {t.label} ({t.unit})
+                    </label>
+                    <input
+                      id={`${id}-${t.field}`}
+                      type="number"
+                      min={1}
+                      step={1}
+                      className="tableField"
+                      placeholder="Any"
+                      value={form[t.field]}
+                      onChange={set(t.field)}
+                    />
+                    <FieldError message={error.fields[t.field]} />
+                  </div>
+                ))}
+              </div>
+            </fieldset>
             {/* Mounted with the form so screen readers announce the result when it fills in. */}
             <div role="status" className="text-sm">
               {result && (
@@ -244,17 +322,28 @@ export default function FillPlanDialog({ planId, startDate, endDate, tags, canFi
                   {result.excludedIncomplete > 0 &&
                     ` ${plural(result.excludedIncomplete, "recipe")} skipped (missing nutrition data).`}
                   {result.offTarget.length > 0 &&
-                    ` Couldn't get within 10% of the target on: ${result.offTarget
-                      .map((day) => `${formatDay(day.plannedDate)} (≈ ${day.kcal} kcal)`)
-                      .join(", ")}.`}
+                    ` Couldn't get within 10% on: ${result.offTarget
+                      .map(
+                        (day) =>
+                          `${formatDay(day.plannedDate)} (${day.missed.map(describe).join(", ")})`,
+                      )
+                      .join("; ")}.`}
                 </p>
               )}
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" className="ghostButton" onClick={() => dialogRef.current?.close()}>
+              <button
+                type="button"
+                className="ghostButton"
+                onClick={() => dialogRef.current?.close()}
+              >
                 {result ? "Done" : "Cancel"}
               </button>
-              <button type="submit" className="primaryButton px-4 py-2.5" disabled={saving}>
+              <button
+                type="submit"
+                className="primaryButton px-4 py-2.5"
+                disabled={saving}
+              >
                 {saving ? "Filling..." : "Fill"}
               </button>
             </div>

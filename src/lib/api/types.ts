@@ -32,6 +32,10 @@ export interface RecipeDTO {
   title: string;
   description?: string;
   cuisine?: string;
+  servings?: number;
+  prepTimeMinutes?: number;
+  cookTimeMinutes?: number;
+  imageUrl?: string;
   tags: string[];
   published: boolean;
   owned: boolean;
@@ -49,7 +53,8 @@ export interface Nutrients {
   sodiumMg: number;
 }
 
-export type UnresolvedReason = "no_quantity" | "unknown_unit" | "no_nutrition_data" | "no_conversion";
+export type UnresolvedReason =
+  "no_quantity" | "unknown_unit" | "no_nutrition_data" | "no_conversion";
 
 export interface RecipeNutrition {
   total: Nutrients;
@@ -178,7 +183,10 @@ export interface MealPlanEntryUpdateRequest {
   notes?: string | null;
 }
 
-export interface MealPlanEntryCreateRequest extends Omit<MealPlanEntryUpdateRequest, "servings"> {
+export interface MealPlanEntryCreateRequest extends Omit<
+  MealPlanEntryUpdateRequest,
+  "servings"
+> {
   recipeId: string;
   /** Null lets the API use the recipe's own servings. */
   servings?: number | null;
@@ -194,8 +202,12 @@ export interface MealPlanFillRequest {
   tag?: string;
   cuisine?: string;
   maxTotalMinutes?: number;
-  /** Aims each day at this many kcal per person, ±10%. */
+  /** Daily targets per person; each day aims at all the ones given at once, ±10%. */
   dailyKcalTarget?: number;
+  dailyProteinG?: number;
+  dailyCarbsG?: number;
+  dailyFibreG?: number;
+  dailyFatG?: number;
 }
 
 export interface MealPlanFillResult {
@@ -205,5 +217,152 @@ export interface MealPlanFillResult {
   /** Recipes left out for missing nutrition data; 0 without a calorie target. */
   excludedIncomplete: number;
   /** Days whose closest pick still missed the target, with their kcal per person. */
-  offTarget: { plannedDate: string; kcal: number }[];
+  offTarget: { plannedDate: string; missed: NutrientMiss[] }[];
+}
+
+export interface GroceryListSummary {
+  id: string;
+  name: string;
+  /** Null for a casual list, or once its meal plan is deleted. */
+  mealPlanId: string | null;
+  itemCount: number;
+  checkedCount: number;
+}
+
+export interface GroceryItem {
+  id: string;
+  name: string;
+  /** Null when no recipe gave an amount ("salt"). */
+  quantity: number | null;
+  /** "each" means a count; null when there's no quantity. */
+  unit: string | null;
+  /** The ingredient's aisle; "other" for invented ingredients and manual items. */
+  category: string;
+  checked: boolean;
+  /** Added by hand: kept when the list is rebuilt from its plan. */
+  manual: boolean;
+  /** Titles of the planned recipes this item is for. */
+  recipes: string[];
+}
+
+export interface GroceryListDetail {
+  id: string;
+  name: string;
+  mealPlanId: string | null;
+  mealPlanName: string | null;
+  items: GroceryItem[];
+}
+
+export interface GroceryItemCreateRequest {
+  name: string;
+  quantity?: number | null;
+  unit?: string | null;
+}
+
+export interface NutrientMiss {
+  nutrient: (typeof TARGETS)[number]["key"];
+  /** The day's total per person, and the target; kcal or grams. */
+  actual: number;
+  target: number;
+}
+
+/** The nutrients auto-fill can aim at, with their request field and display unit. */
+export const TARGETS = [
+  { key: "kcal", field: "dailyKcalTarget", label: "Calories", unit: "kcal" },
+  { key: "proteinG", field: "dailyProteinG", label: "Protein", unit: "g" },
+  { key: "carbsG", field: "dailyCarbsG", label: "Carbs", unit: "g" },
+  { key: "fibreG", field: "dailyFibreG", label: "Fibre", unit: "g" },
+  { key: "fatG", field: "dailyFatG", label: "Fat", unit: "g" },
+] as const;
+
+// --- Guided meal-plan flow (PLAN_WIZARD_PLAN.md) ---
+
+export type Sex = "male" | "female";
+export const ACTIVITIES = [
+  ["sedentary", "Sedentary", "Little or no exercise"],
+  ["light", "Lightly active", "Exercise 1–3 days a week"],
+  ["moderate", "Moderately active", "Exercise 3–5 days a week"],
+  ["active", "Very active", "Hard exercise 6–7 days a week"],
+  ["very_active", "Extra active", "Physical job or training twice a day"],
+] as const;
+export type Activity = (typeof ACTIVITIES)[number][0];
+export const GOALS = [
+  ["lose", "Lose weight", "About 0.5 kg a week"],
+  ["maintain", "Stay where I am", "Keep your current weight"],
+  ["gain", "Gain weight", "About 0.25 kg a week"],
+] as const;
+export type Goal = (typeof GOALS)[number][0];
+/** Diets a plan can be limited to; each is also a recipe tag. */
+export const DIETS = [
+  "vegetarian",
+  "vegan",
+  "pescatarian",
+  "gluten-free",
+  "dairy-free",
+  "nut-free",
+  "egg-free",
+  "halal",
+] as const;
+
+export interface DailyTargets {
+  kcal: number;
+  proteinG: number;
+  carbsG: number;
+  fibreG: number;
+  fatG: number;
+}
+
+export interface ProfileRequest {
+  sex: Sex;
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  activity: Activity;
+  goal: Goal;
+  diets: string[];
+}
+
+export interface Profile extends ProfileRequest {
+  /** Calculated from the stats: daily, per person. */
+  targets: DailyTargets;
+}
+
+export interface DraftEntry {
+  plannedDate: string;
+  mealType: MealType;
+  recipeId: string;
+}
+
+export interface MealPlanGenerateRequest {
+  startDate: string;
+  days: number;
+  mealTypes: MealType[];
+  diets: string[];
+  dailyKcalTarget?: number;
+  dailyProteinG?: number;
+  dailyCarbsG?: number;
+  dailyFibreG?: number;
+  dailyFatG?: number;
+  includePublished: boolean;
+  maxTotalMinutes?: number;
+  /** Meals to leave as they are; they count towards their day's totals. */
+  keep?: DraftEntry[];
+  /** Recipes never to pick. */
+  avoid?: string[];
+}
+
+export interface MealPlanDraft {
+  startDate: string;
+  endDate: string;
+  /** Unsaved: ids are null. One serving each. */
+  entries: MealPlanEntry[];
+  days: { date: string; totals: Nutrients; missed: NutrientMiss[] }[];
+  groceries: GroceryItem[];
+  excludedIncomplete: number;
+  unfilled: { plannedDate: string; mealType: MealType }[];
+}
+
+export interface SavedPlan {
+  plan: MealPlanDetail;
+  groceryListId: string;
 }

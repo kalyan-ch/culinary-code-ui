@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CreateRecipeForm from "./CreateRecipeForm";
 import { ApiError } from "@/lib/api/client";
 import { importRecipe } from "@/lib/api/recipes";
@@ -12,27 +12,46 @@ import { CUISINES } from "@/lib/cuisines";
  * Step 1 reads the URL into a draft; step 2 opens the draft in the normal recipe form. Nothing
  * is stored until the user saves the form, because the parse is only a best guess.
  */
-export default function ImportRecipe() {
-  const [url, setUrl] = useState("");
+/** `initialUrl` comes from Home's "Found a recipe online?" box and starts the import straight away. */
+export default function ImportRecipe({
+  initialUrl = "",
+}: {
+  initialUrl?: string;
+}) {
+  const [url, setUrl] = useState(initialUrl);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [draft, setDraft] = useState<RecipeImportDraft | null>(null);
   // A duplicate import asks first; "Import anyway" clears this and shows the form.
   const [confirmedDuplicate, setConfirmedDuplicate] = useState(false);
 
-  const handleImport = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const run = async (link: string) => {
     setLoading(true);
     setError(null);
     try {
-      setDraft(await importRecipe(url));
+      setDraft(await importRecipe(link));
       setConfirmedDuplicate(false);
     } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError(0, "Something went wrong. Please try again."));
+      setError(
+        err instanceof ApiError
+          ? err
+          : new ApiError(0, "Something went wrong. Please try again."),
+      );
     } finally {
       setLoading(false);
     }
   };
+
+  const handleImport = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    run(url);
+  };
+
+  useEffect(() => {
+    if (initialUrl) run(initialUrl);
+    // Once, for the link Home handed over.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const startOver = () => {
     setDraft(null);
@@ -62,7 +81,11 @@ export default function ImportRecipe() {
           </button>
         </div>
         {error && (
-          <p id="import-error" className="mt-3 text-sm text-destructive" role="alert">
+          <p
+            id="import-error"
+            className="mt-3 text-sm text-destructive"
+            role="alert"
+          >
             {error.errors?.url ?? error.message}
             {error.status === 422 && (
               <>
@@ -74,7 +97,11 @@ export default function ImportRecipe() {
               </>
             )}
             {error.status === 502 && error.message.includes("blocked") && (
-              <> That site doesn&apos;t allow imports. Try copying the recipe in by hand.</>
+              <>
+                {" "}
+                That site doesn&apos;t allow imports. Try copying the recipe in
+                by hand.
+              </>
             )}
           </p>
         )}
@@ -90,10 +117,17 @@ export default function ImportRecipe() {
           A recipe from this link is already in your cookbook.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/recipe/${draft.existingRecipeId}`} className="primaryButton">
+          <Link
+            href={`/recipe/${draft.existingRecipeId}`}
+            className="primaryButton"
+          >
             Open existing
           </Link>
-          <button type="button" className="secondaryButton" onClick={() => setConfirmedDuplicate(true)}>
+          <button
+            type="button"
+            className="secondaryButton"
+            onClick={() => setConfirmedDuplicate(true)}
+          >
             Import anyway
           </button>
           <button type="button" className="ghostButton" onClick={startOver}>
@@ -108,10 +142,14 @@ export default function ImportRecipe() {
   // (with a warning) rather than silently lost on save. Whole-word match, so a site's
   // "North Indian" lands on Indian; ignores case and keeps the list's spelling.
   const siteCuisine = ` ${draft.cuisine?.toLowerCase() ?? ""} `;
-  const cuisine = CUISINES.find((c) => siteCuisine.includes(` ${c.toLowerCase()} `));
+  const cuisine = CUISINES.find((c) =>
+    siteCuisine.includes(` ${c.toLowerCase()} `),
+  );
   const warnings = [
     ...draft.warnings,
-    ...(draft.cuisine && !cuisine ? [`Cuisine "${draft.cuisine}" isn't in the list`] : []),
+    ...(draft.cuisine && !cuisine
+      ? [`Cuisine "${draft.cuisine}" isn't in the list`]
+      : []),
   ];
 
   return (
@@ -120,7 +158,12 @@ export default function ImportRecipe() {
         <div>
           <p className="font-medium">
             Imported from{" "}
-            <a href={draft.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="underline">
+            <a
+              href={draft.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="underline"
+            >
               {draft.sourceName}
             </a>
             . Check the ingredients before saving.
@@ -133,7 +176,11 @@ export default function ImportRecipe() {
             </ul>
           )}
         </div>
-        <button type="button" className="ghostButton shrink-0" onClick={startOver}>
+        <button
+          type="button"
+          className="ghostButton shrink-0"
+          onClick={startOver}
+        >
           Start over
         </button>
       </div>

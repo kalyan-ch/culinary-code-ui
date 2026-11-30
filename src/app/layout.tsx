@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { themeScript } from "@/lib/theme";
 import { SessionProvider } from "@/lib/session";
 
-const fraunces = Fraunces({
+const newsreader = Newsreader({
   subsets: ["latin"],
   variable: "--font-heading",
   display: "swap",
@@ -28,9 +28,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    // The theme script sets data-theme before React hydrates, so the attribute may differ.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
-        className={`${fraunces.variable} ${inter.variable} flex min-h-screen flex-col`}
+        className={`${newsreader.variable} ${inter.variable} flex min-h-screen flex-col`}
       >
         <SessionProvider>
           <a href="#main-content" className="sr-only-focusable">
@@ -40,7 +44,6 @@ export default function RootLayout({
           <main id="main-content" className="flex-1 w-full">
             {children}
           </main>
-          <Footer />
         </SessionProvider>
       </body>
     </html>

@@ -2,42 +2,48 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FieldError, FormAlert, toFormError, type FormErrorState } from "./FormErrors";
-import { createMealPlan, updateMealPlan } from "@/lib/api/mealPlans";
+import {
+  FieldError,
+  FormAlert,
+  toFormError,
+  type FormErrorState,
+} from "./FormErrors";
+import { updateMealPlan } from "@/lib/api/mealPlans";
 import type { MealPlanRequest } from "@/lib/api/types";
 
 interface MealPlanFormProps {
-  /** Edits this plan; without it the form creates one and opens it. */
-  planId?: string;
+  /** New plans come from the guided flow (/meal-plan/new); this form only edits. */
+  planId: string;
   initial: MealPlanRequest;
   /** Closes the edit form; called after a successful save or on cancel. */
-  onDone?: () => void;
+  onDone: () => void;
 }
 
 const NO_ERRORS: FormErrorState = { fields: {} };
 
-export default function MealPlanForm({ planId, initial, onDone }: MealPlanFormProps) {
+export default function MealPlanForm({
+  planId,
+  initial,
+  onDone,
+}: MealPlanFormProps) {
   const router = useRouter();
   const [form, setForm] = useState(initial);
   const [error, setError] = useState(NO_ERRORS);
   const [saving, setSaving] = useState(false);
 
-  const set = (field: keyof MealPlanRequest) => (event: React.ChangeEvent<HTMLInputElement>) =>
-    setForm({ ...form, [field]: event.target.value });
+  const set =
+    (field: keyof MealPlanRequest) =>
+    (event: React.ChangeEvent<HTMLInputElement>) =>
+      setForm({ ...form, [field]: event.target.value });
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     setError(NO_ERRORS);
     try {
-      if (planId) {
-        await updateMealPlan(planId, form);
-        onDone?.();
-        router.refresh();
-      } else {
-        const plan = await createMealPlan(form);
-        router.push(`/meal-plan/${plan.id}`);
-      }
+      await updateMealPlan(planId, form);
+      onDone();
+      router.refresh();
     } catch (err) {
       // Includes the 409 for a range that would strand entries: the form stays open with it.
       setError(toFormError(err));
@@ -45,7 +51,7 @@ export default function MealPlanForm({ planId, initial, onDone }: MealPlanFormPr
     }
   };
 
-  const fieldId = (field: string) => `${planId ?? "new"}-plan-${field}`;
+  const fieldId = (field: string) => `${planId}-plan-${field}`;
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -96,13 +102,15 @@ export default function MealPlanForm({ planId, initial, onDone }: MealPlanFormPr
         </div>
       </div>
       <div className="flex justify-end gap-2">
-        {onDone && (
-          <button type="button" className="ghostButton" onClick={onDone}>
-            Cancel
-          </button>
-        )}
-        <button type="submit" className="primaryButton px-4 py-2.5" disabled={saving}>
-          {saving ? "Saving..." : planId ? "Save" : "Create plan"}
+        <button type="button" className="ghostButton" onClick={onDone}>
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="primaryButton px-4 py-2.5"
+          disabled={saving}
+        >
+          {saving ? "Saving..." : "Save"}
         </button>
       </div>
     </form>

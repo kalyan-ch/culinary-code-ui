@@ -3,7 +3,12 @@ import Sidebar from "@/components/Sidebar";
 import { listRecipes } from "@/lib/api/recipes";
 
 interface SearchPageProps {
-  searchParams: Promise<{ q?: string; cuisine?: string; tag?: string; page?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    cuisine?: string;
+    tag?: string;
+    page?: string;
+  }>;
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
@@ -12,7 +17,13 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const filtered = Boolean(q || cuisine || tag);
 
   // Open to anonymous visitors: with no session the API returns published recipes only.
-  const result = await listRecipes({ q, cuisine, tag, page: pageNumber, size: 12 });
+  const result = await listRecipes({
+    q,
+    cuisine,
+    tag,
+    page: pageNumber,
+    size: 12,
+  });
 
   const pageLink = (targetPage: number) => {
     const query = new URLSearchParams();
@@ -87,7 +98,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   >
                     <h2 className="font-heading text-lg">{recipe.title}</h2>
                     <div className="flex flex-wrap gap-1.5">
-                      {recipe.cuisine && <span className="chip w-fit">{recipe.cuisine}</span>}
+                      {recipe.cuisine && (
+                        <span className="chip w-fit">{recipe.cuisine}</span>
+                      )}
                       {recipe.tags.map((t) => (
                         <span key={t} className="chip w-fit">
                           {t}
@@ -120,7 +133,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   <Link
                     href={pageLink(pageNumber + 1)}
                     className={`secondaryButton ${
-                      pageNumber + 1 >= result.totalPages ? "pointer-events-none opacity-50" : ""
+                      pageNumber + 1 >= result.totalPages
+                        ? "pointer-events-none opacity-50"
+                        : ""
                     }`}
                     aria-disabled={pageNumber + 1 >= result.totalPages}
                   >

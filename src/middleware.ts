@@ -18,5 +18,10 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/recipe/create", "/recipe/import/:path*", "/recipe/:id/edit", "/meal-plan/:path*"],
+  matcher: [
+    "/recipe/create",
+    "/recipe/import/:path*",
+    "/recipe/:id/edit",
+    "/meal-plan/:path*",
+  ],
 };

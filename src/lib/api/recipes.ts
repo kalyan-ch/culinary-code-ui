@@ -17,6 +17,8 @@ export interface ListRecipesParams {
   mine?: boolean;
   page?: number;
   size?: number;
+  /** Spring's sort, e.g. "createdAt,desc". */
+  sort?: string;
 }
 
 export function listRecipes(params: ListRecipesParams = {}) {
@@ -27,6 +29,7 @@ export function listRecipes(params: ListRecipesParams = {}) {
   if (params.mine) query.set("mine", "true");
   query.set("page", String(params.page ?? 0));
   query.set("size", String(params.size ?? 12));
+  if (params.sort) query.set("sort", params.sort);
 
   return apiClient.get<Page<RecipeDTO>>(`/api/v1/recipe?${query.toString()}`);
 }
