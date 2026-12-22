@@ -1,6 +1,7 @@
 import { apiClient } from "./client";
 import type {
   DraftEntry,
+  PlanSettings,
   MealPlanDraft,
   MealPlanGenerateRequest,
   SavedPlan,
@@ -60,12 +61,20 @@ export function generateMealPlan(body: MealPlanGenerateRequest) {
   return apiClient.post<MealPlanDraft>(`${BASE}/generate`, body);
 }
 
-/** Creates the plan and its grocery list together. */
-export function saveDraft(body: {
+export interface DraftSaveRequest {
   name: string;
   startDate: string;
   endDate: string;
   entries: DraftEntry[];
-}) {
+  settings?: PlanSettings;
+}
+
+/** Creates the plan and its grocery list together. */
+export function saveDraft(body: DraftSaveRequest) {
   return apiClient.post<SavedPlan>(`${BASE}/from-draft`, body);
+}
+
+/** Saves an edited draft over an existing plan and rebuilds its grocery list. */
+export function replaceDraft(planId: string, body: DraftSaveRequest) {
+  return apiClient.put<SavedPlan>(`${BASE}/${planId}/from-draft`, body);
 }

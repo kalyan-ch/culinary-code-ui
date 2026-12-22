@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import {
   LuArrowLeft,
   LuArrowRight,
@@ -23,7 +24,8 @@ export interface Preferences {
   aim: Record<TargetKey, boolean>;
   diets: string[];
   mealTypes: MealType[];
-  days: 7 | 28;
+  /** 7 or 28 from the wizard; an edited plan can have its own length. */
+  days: number;
   startDate: string;
   includePublished: boolean;
   maxTotalMinutes: string;
@@ -32,12 +34,20 @@ export interface Preferences {
 interface TargetsStepProps {
   value: Preferences;
   onChange: (value: Preferences) => void;
-  /** What the formula gave, to put edited targets back. */
-  calculated: DailyTargets;
+  /** What the formula gave, to put edited targets back; absent when "About you" was skipped. */
+  calculated?: DailyTargets;
   onBack: () => void;
   onNext: () => void;
   busy: boolean;
 }
+
+export const AIM_NONE: Preferences["aim"] = {
+  kcal: false,
+  proteinG: false,
+  carbsG: false,
+  fibreG: false,
+  fatG: false,
+};
 
 export const AIM_ALL: Preferences["aim"] = {
   kcal: true,
@@ -61,6 +71,9 @@ const COOK_TIMES = [
   ["60", "1 hour"],
 ] as const;
 
+/** Scaled with calories, keeping their ratio. */
+const SCALED: TargetKey[] = ["proteinG", "carbsG", "fatG", "fibreG"];
+
 const toggle = <T,>(list: T[], item: T) =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
@@ -76,6 +89,8 @@ export default function TargetsStep({
   busy,
 }: TargetsStepProps) {
   const { targets, aim } = value;
+  // An edited plan's length, offered beside 1 and 4 weeks even after picking one of those.
+  const [ownLength] = useState(value.days === 7 || value.days === 28 ? null : value.days);
   const amount = (key: TargetKey) => Math.max(0, Number(targets[key]) || 0);
   const macroKcal = MACROS.map((m) =>
     aim[m.key] ? amount(m.key) * m.kcalPerG : 0,
@@ -89,8 +104,31 @@ export default function TargetsStep({
     ? `${formatDay(value.startDate)} – ${formatDay(addDays(value.startDate, value.days - 1))}`
     : "Pick a start date";
 
-  const setTarget = (key: TargetKey, text: string) =>
-    onChange({ ...value, targets: { ...targets, [key]: text } });
+  // Changing calories rescales the macros and fibre, keeping their ratio. The ratio (grams per
+  // kcal) is taken once, when calories start changing, so typing "1800" through "1" and "18"
+  // doesn't round it away; editing a macro, or resetting, starts a new one.
+  const ratio = useRef<Partial<Record<TargetKey, number>> | null>(null);
+  const setTarget = (key: TargetKey, text: string) => {
+    if (key !== "kcal") {
+      ratio.current = null;
+      onChange({ ...value, targets: { ...targets, [key]: text } });
+      return;
+    }
+    const kcal = amount("kcal");
+    if (!ratio.current && kcal > 0) {
+      ratio.current = Object.fromEntries(
+        SCALED.map((k) => [k, amount(k) / kcal]),
+      );
+    }
+    const next = Number(text);
+    const scaled =
+      ratio.current && next > 0
+        ? Object.fromEntries(
+            SCALED.map((k) => [k, String(Math.round((ratio.current![k] ?? 0) * next))]),
+          )
+        : {};
+    onChange({ ...value, targets: { ...targets, ...scaled, kcal: text } });
+  };
   const setAim = (key: TargetKey) =>
     onChange({ ...value, aim: { ...aim, [key]: !aim[key] } });
 
@@ -189,21 +227,24 @@ export default function TargetsStep({
             <h3 id="targets-h" className="eyebrow">
               Daily targets
             </h3>
-            <button
-              type="button"
-              className="linkButton"
-              onClick={() =>
-                onChange({
-                  ...value,
-                  aim: AIM_ALL,
-                  targets: Object.fromEntries(
-                    Object.entries(calculated).map(([k, v]) => [k, String(v)]),
-                  ) as Preferences["targets"],
-                })
-              }
-            >
-              Reset to calculated
-            </button>
+            {calculated && (
+              <button
+                type="button"
+                className="linkButton"
+                onClick={() => {
+                  ratio.current = null;
+                  onChange({
+                    ...value,
+                    aim: AIM_ALL,
+                    targets: Object.fromEntries(
+                      Object.entries(calculated).map(([k, v]) => [k, String(v)]),
+                    ) as Preferences["targets"],
+                  });
+                }}
+              >
+                Reset to calculated
+              </button>
+            )}
           </div>
 
           {targetRow("kcal", "Calories", "kcal", "per day", true)}
@@ -321,6 +362,7 @@ export default function TargetsStep({
                   [
                     [7, "1 week"],
                     [28, "4 weeks"],
+                    ...(ownLength ? [[ownLength, `${ownLength} days (current)`] as const] : []),
                   ] as const
                 ).map(([days, label]) => (
                   <label key={days}>

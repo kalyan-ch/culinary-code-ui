@@ -26,53 +26,57 @@ export default function NutritionPanel({
   const missing = nutrition.unresolved.length;
 
   return (
-    <div className="card mb-6 p-5 sm:p-6">
-      <h2 className="font-heading text-xl mb-1">Nutrition</h2>
-      <p className="mb-4 text-sm text-muted-foreground">
-        {nutrition.perServing
-          ? "Per serving"
-          : "Whole recipe (no servings given)"}
-      </p>
-      <p className="mb-3 font-heading text-3xl">≈ {values.kcal} kcal</p>
-      <dl className="grid grid-cols-[1fr_auto] gap-x-4 border-t border-border text-sm">
-        {ROWS.map(([label, key, unit]) => (
-          <div key={key} className="contents">
-            <dt
-              className={`border-b border-border py-1.5 ${label.startsWith("of which") ? "pl-4 text-muted-foreground" : ""}`}
-            >
-              {label}
-            </dt>
-            <dd className="border-b border-border py-1.5 text-right">
-              ≈ {values[key]} {unit}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {missing > 0 && (
-        <details className="mt-4 text-sm">
-          <summary className="cursor-pointer font-medium">
-            Incomplete: {missing} ingredient{missing === 1 ? "" : "s"} not
-            counted
-          </summary>
-          <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
-            {nutrition.unresolved.map(({ ingredient, reason }, i) => (
-              <li key={i}>
-                {ingredient}: {REASONS[reason]}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      {nutrition.notCounted.length > 0 && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          Not counted (to taste): {nutrition.notCounted.join(", ")}
+    <section className="flex flex-wrap items-start gap-x-12 gap-y-8 border-t border-line pt-12">
+      <div className="flex min-w-[min(280px,100%)] flex-[1_1_300px] flex-col gap-3.5">
+        <h2 className="font-heading text-[34px] leading-tight">
+          {nutrition.perServing ? "Nutrition per serving" : "Nutrition, whole recipe"}
+        </h2>
+        <p className="text-[34px] leading-tight font-bold">≈ {values.kcal} kcal</p>
+        {missing > 0 && (
+          <details>
+            <summary className="cursor-pointer font-semibold text-tag">
+              Incomplete: {missing} ingredient{missing === 1 ? "" : "s"} not counted
+            </summary>
+            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-[17px]">
+              {nutrition.unresolved.map(({ ingredient, reason }, i) => (
+                <li key={i}>
+                  {ingredient}: {REASONS[reason]}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {nutrition.notCounted.length > 0 && (
+          <p className="text-[17px] text-muted-foreground">
+            Not counted (to taste): {nutrition.notCounted.join(", ")}
+          </p>
+        )}
+        <p className="max-w-[480px] text-[17px] text-muted-foreground">
+          Estimated from USDA data for raw ingredients, so cooking losses and oil
+          absorbed in frying aren&apos;t included. Pieces use average weights;
+          cups and spoons are US measures.
         </p>
-      )}
-      <p className="mt-4 text-xs text-muted-foreground">
-        Estimated from USDA data for raw ingredients, so cooking losses and oil
-        absorbed in frying aren&apos;t included. Pieces use average weights;
-        cups and spoons are US measures.
-      </p>
-    </div>
+      </div>
+      <table className="min-w-[min(280px,100%)] flex-[1_1_300px] tabular-nums">
+        <tbody>
+          {ROWS.map(([label, key, unit]) => {
+            const sub = label.startsWith("of which");
+            return (
+              <tr key={key} className="border-b border-line last:border-b-0">
+                <th
+                  scope="row"
+                  className={`w-[65%] py-2.5 text-left ${sub ? "pl-5 font-normal text-muted-foreground" : "font-semibold"}`}
+                >
+                  {label}
+                </th>
+                <td className={`py-2.5 text-right ${sub ? "text-muted-foreground" : ""}`}>
+                  ≈ {values[key]} {unit}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { LuArrowRight, LuCheck } from "react-icons/lu";
 import {
   ACTIVITIES,
@@ -17,6 +18,19 @@ export interface AboutYou {
   weightKg: string;
   activity: Activity | "";
   goal: Goal | "";
+}
+
+/** Feet and whole inches for a height in cm, rounding 11.6 in up to the next foot. */
+function toFeet(cm: string) {
+  if (!cm) return { ft: "", inch: "" };
+  const inches = Math.round(Number(cm) / 2.54);
+  return { ft: String(Math.floor(inches / 12)), inch: String(inches % 12) };
+}
+
+/** Centimetres to one decimal (the profile's precision), "" when nothing is entered. */
+function toCm(ft: string, inch: string) {
+  if (!ft && !inch) return "";
+  return String(Math.round((Number(ft || 0) * 12 + Number(inch || 0)) * 25.4) / 10);
 }
 
 interface AboutYouStepProps {
@@ -63,6 +77,13 @@ export default function AboutYouStep({
   const set =
     (field: keyof AboutYou) => (event: React.ChangeEvent<HTMLInputElement>) =>
       onChange({ ...value, [field]: event.target.value });
+
+  // Height can be typed in feet and inches; the profile still stores centimetres.
+  const [feet, setFeet] = useState<{ ft: string; inch: string } | null>(null);
+  const setHeightFeet = (next: { ft: string; inch: string }) => {
+    setFeet(next);
+    onChange({ ...value, heightCm: toCm(next.ft, next.inch) });
+  };
   const calc = estimate(value);
   const kcal = calc && value.goal ? calc.byGoal[value.goal] : undefined;
   const adjust =
@@ -100,7 +121,6 @@ export default function AboutYouStep({
           aria-describedby={
             outOfRange(field, min, max) ? `${field}-range` : undefined
           }
-          required
         />
         <span className="text-muted-foreground max-sm:text-sm">{unit}</span>
       </span>
@@ -138,7 +158,6 @@ export default function AboutYouStep({
                     value={sex}
                     checked={value.sex === sex}
                     onChange={set("sex")}
-                    required
                   />
                   {sex}
                 </label>
@@ -150,7 +169,52 @@ export default function AboutYouStep({
           </fieldset>
           <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
             {number("age", "Age", "years", 16, 100)}
-            {number("heightCm", "Height", "cm", 100, 250, 0.1)}
+            {feet ? (
+              <div className="flex flex-col gap-2">
+                <span className="text-sm font-semibold">Height</span>
+                <div className="flex flex-col gap-1.5 sm:flex-row">
+                  {(["ft", "inch"] as const).map((part) => (
+                    <span key={part} className="unitField">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={part === "ft" ? 8 : 11}
+                        step={1}
+                        aria-label={part === "ft" ? "Height, feet" : "Height, inches"}
+                        value={feet[part]}
+                        onChange={(e) => setHeightFeet({ ...feet, [part]: e.target.value })}
+                      />
+                      <span className="text-muted-foreground max-sm:text-sm">
+                        {part === "ft" ? "ft" : "in"}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+                {value.heightCm && (
+                  <span
+                    className={`text-[13px] tabular-nums ${outOfRange("heightCm", 100, 250) ? "text-warn" : "text-muted-foreground"}`}
+                  >
+                    = {value.heightCm} cm
+                    {outOfRange("heightCm", 100, 250) && " (100–250 cm)"}
+                  </span>
+                )}
+                <button type="button" className="linkButton text-[13px]" onClick={() => setFeet(null)}>
+                  Use cm
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col">
+                {number("heightCm", "Height", "cm", 100, 250, 0.1)}
+                <button
+                  type="button"
+                  className="linkButton text-[13px]"
+                  onClick={() => setFeet(toFeet(value.heightCm))}
+                >
+                  Use ft and in
+                </button>
+              </div>
+            )}
             {number("weightKg", "Weight", "kg", 30, 300, 0.1)}
           </div>
         </section>
@@ -166,7 +230,6 @@ export default function AboutYouStep({
                 value={key}
                 checked={value.activity === key}
                 onChange={set("activity")}
-                required
               />
               <span className="radioDot" aria-hidden="true" />
               <span className="flex flex-col gap-0.5">
@@ -192,7 +255,6 @@ export default function AboutYouStep({
                   value={key}
                   checked={value.goal === key}
                   onChange={set("goal")}
-                  required
                 />
                 <span className="flex items-center gap-3 font-semibold">
                   <span className="radioDot" aria-hidden="true" />
@@ -208,6 +270,11 @@ export default function AboutYouStep({
             ))}
           </div>
         </fieldset>
+
+        <p className="text-sm text-muted-foreground">
+          All optional: fill in every field to get daily targets, or leave them
+          blank to plan without nutrition targets.
+        </p>
 
         <div className="stepActions">
           <span className="text-sm text-muted-foreground max-sm:hidden">

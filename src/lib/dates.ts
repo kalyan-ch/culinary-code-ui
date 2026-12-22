@@ -15,6 +15,11 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+const weekdayFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  timeZone: "UTC",
+});
+
 export const addDays = (iso: string, days: number) =>
   new Date(Date.parse(iso) + days * DAY_MS).toISOString().slice(0, 10);
 
@@ -27,6 +32,9 @@ export function daysBetween(start: string, end: string) {
 
 /** "Tue, Oct 14" */
 export const formatDay = (iso: string) => dayFormat.format(Date.parse(iso));
+
+/** "Tue" */
+export const formatWeekday = (iso: string) => weekdayFormat.format(Date.parse(iso));
 
 /** "Oct 13" */
 export const formatDate = (iso: string) => dateFormat.format(Date.parse(iso));

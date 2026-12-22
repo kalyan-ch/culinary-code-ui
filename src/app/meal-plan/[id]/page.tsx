@@ -3,13 +3,14 @@ import FillPlanDialog from "@/components/FillPlanDialog";
 import Link from "next/link";
 import { GroceryListButton } from "@/components/NewGroceryList";
 import { listGroceryLists } from "@/lib/api/groceryLists";
-import MealPlanGrid, { inSlot } from "@/components/MealPlanGrid";
+import MealPlanGrid from "@/components/MealPlanGrid";
 import MealPlanSettings from "@/components/MealPlanSettings";
 import { ApiError } from "@/lib/api/client";
 import { getMealPlan } from "@/lib/api/mealPlans";
 import { getTags } from "@/lib/api/tags";
 import { MEAL_TYPES } from "@/lib/api/types";
-import { daysBetween, formatRange, today } from "@/lib/dates";
+import { daysBetween, formatDate, today } from "@/lib/dates";
+import { inSlot } from "@/lib/plan";
 import { requireUser } from "@/lib/requireUser";
 
 export default async function MealPlanPage({
@@ -44,43 +45,51 @@ export default async function MealPlanPage({
       MEAL_TYPES.some((meal) => !plan.entries.some(inSlot(day, meal))),
   );
 
+  const days = daysBetween(plan.startDate, plan.endDate);
+  const slots = days.length * MEAL_TYPES.length;
+  const planned = days.reduce(
+    (n, day) => n + MEAL_TYPES.filter((meal) => plan.entries.some(inSlot(day, meal))).length,
+    0,
+  );
+
+  // Layout from the "Saved plan" design: header with actions, then the plan a week at a time.
   return (
-    <div className="container mx-auto px-4 py-10 sm:py-14">
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="font-heading text-4xl break-words">{plan.name}</h1>
-          <p className="mt-2 text-muted-foreground">
-            {formatRange(plan.startDate, plan.endDate)}
-          </p>
-        </div>
-        <MealPlanSettings
-          id={plan.id}
-          plan={{
-            name: plan.name,
-            startDate: plan.startDate,
-            endDate: plan.endDate,
-          }}
-        >
-          {groceryList ? (
-            <Link
-              href={`/meal-plan/grocery-list/${groceryList.id}`}
-              className="secondaryButton"
-            >
-              Grocery list
-            </Link>
-          ) : (
-            <GroceryListButton plan={plan} />
-          )}
-          <FillPlanDialog
-            planId={plan.id}
-            startDate={plan.startDate}
-            endDate={plan.endDate}
-            tags={tags.map((tag) => tag.name)}
-            canFill={canFill}
-          />
-        </MealPlanSettings>
+    <div className="container mx-auto max-w-6xl px-5 py-6 text-lg leading-normal sm:px-8 sm:py-12">
+      <div className="flex flex-col gap-9">
+        <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
+          <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5">
+            <h1 className="font-heading text-[clamp(32px,4vw,46px)] leading-[1.15] [overflow-wrap:anywhere]">
+              {plan.name}
+            </h1>
+            <p className="text-[19px] text-muted-foreground">
+              {formatDate(plan.startDate)} to {formatDate(plan.endDate)}.{" "}
+              {planned === 0
+                ? "Nothing planned yet. Auto-fill from your recipes, or add meals one at a time."
+                : `${planned} of ${slots} meals planned.`}
+            </p>
+          </div>
+          <MealPlanSettings id={plan.id}>
+            <FillPlanDialog
+              planId={plan.id}
+              startDate={plan.startDate}
+              endDate={plan.endDate}
+              tags={tags.map((tag) => tag.name)}
+              canFill={canFill}
+            />
+            {groceryList ? (
+              <Link
+                href={`/meal-plan/grocery-list/${groceryList.id}`}
+                className="secondaryButton"
+              >
+                Grocery list
+              </Link>
+            ) : (
+              <GroceryListButton plan={plan} />
+            )}
+          </MealPlanSettings>
+        </header>
+        <MealPlanGrid plan={plan} />
       </div>
-      <MealPlanGrid plan={plan} />
     </div>
   );
 }

@@ -174,6 +174,21 @@ export interface MealPlanEntry {
 export interface MealPlanDetail extends MealPlanRequest {
   id: string;
   entries: MealPlanEntry[];
+  /** What the guided flow was asked for; null for plans made without it. */
+  settings: PlanSettings | null;
+}
+
+/** The wizard's choices, stored with a plan so "Edit" can reopen the wizard prefilled. */
+export interface PlanSettings {
+  mealTypes: MealType[] | null;
+  diets: string[] | null;
+  dailyKcalTarget?: number | null;
+  dailyProteinG?: number | null;
+  dailyCarbsG?: number | null;
+  dailyFibreG?: number | null;
+  dailyFatG?: number | null;
+  includePublished?: boolean | null;
+  maxTotalMinutes?: number | null;
 }
 
 export interface MealPlanEntryUpdateRequest {
@@ -331,6 +346,9 @@ export interface DraftEntry {
   plannedDate: string;
   mealType: MealType;
   recipeId: string;
+  /** 1 and none when left out; an edited plan keeps its own. */
+  servings?: number;
+  notes?: string | null;
 }
 
 export interface MealPlanGenerateRequest {
@@ -349,6 +367,8 @@ export interface MealPlanGenerateRequest {
   keep?: DraftEntry[];
   /** Recipes never to pick. */
   avoid?: string[];
+  /** false leaves open slots empty, for a draft of just the kept meals. */
+  fillEmpty?: boolean;
 }
 
 export interface MealPlanDraft {

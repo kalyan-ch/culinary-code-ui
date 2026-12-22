@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { FaPen, FaTrash } from "react-icons/fa";
+import { LuPencil, LuTrash2 } from "react-icons/lu";
 import {
   FieldError,
   FormAlert,
@@ -20,6 +20,8 @@ interface MealPlanEntryItemProps {
   /** The plan's days, offered by the "move to" select. */
   days: string[];
   slotLabel: string;
+  /** More actions for the card's bottom row, e.g. adding another recipe to the slot. */
+  extra?: React.ReactNode;
 }
 
 const NO_ERRORS: FormErrorState = { fields: {} };
@@ -36,6 +38,7 @@ export default function MealPlanEntryItem({
   entry,
   days,
   slotLabel,
+  extra,
 }: MealPlanEntryItemProps) {
   const router = useRouter();
   const id = useId();
@@ -169,58 +172,60 @@ export default function MealPlanEntryItem({
     );
   }
 
+  const kcal = entry.nutrition?.perServing?.kcal;
+  const icon = "flex size-9 shrink-0 items-center justify-center rounded-[10px] hover:bg-band";
+
   return (
-    <div className="rounded-lg bg-surface-muted p-2 text-sm">
-      <div className="flex items-start gap-1">
-        <div className="min-w-0 flex-1">
-          {entry.available && entry.recipeId ? (
-            <Link
-              href={`/recipe/${entry.recipeId}`}
-              className="font-medium break-words hover:underline"
-            >
-              {entry.recipeTitle}
-            </Link>
-          ) : (
-            <span className="text-muted-foreground">
-              Recipe no longer available
-            </span>
-          )}
+    <div className="flex min-h-[72px] flex-col rounded-[10px] bg-surface pt-2.5 pr-1 pb-0.5 pl-3.5">
+      {/* The grid's header names the meal on wider screens; phones show it here. */}
+      <span className="text-[15px] text-muted-foreground capitalize sm:hidden">{entry.mealType}</span>
+      {entry.available && entry.recipeId ? (
+        <Link
+          href={`/recipe/${entry.recipeId}`}
+          className="pr-1.5 text-[17px] leading-snug font-semibold break-words hover:underline"
+        >
+          {entry.recipeTitle}
+        </Link>
+      ) : (
+        <span className="text-muted-foreground">Recipe no longer available</span>
+      )}
+      {entry.notes && (
+        <span className="block truncate pr-1.5 text-sm text-muted-foreground" title={entry.notes}>
+          {entry.notes}
+        </span>
+      )}
+      <div className="mt-auto flex min-h-9 items-center justify-between gap-1 text-[15px] text-muted-foreground">
+        <span className="min-w-0 truncate">
+          {kcal != null && `${Math.round(kcal)} kcal`}
+          {entry.available && entry.servings !== 1 && ` · ${entry.servings} servings`}
+        </span>
+        <span className="flex">
           {entry.available && (
-            <span className="block text-muted-foreground">
-              {entry.servings} {entry.servings === 1 ? "serving" : "servings"}
-            </span>
-          )}
-          {entry.notes && (
-            <span
-              className="block truncate text-muted-foreground"
-              title={entry.notes}
+            <button
+              type="button"
+              className={`${icon} text-link`}
+              onClick={startEditing}
+              aria-label={`Edit ${title} in ${slotLabel}`}
+              title="Move, servings or notes"
             >
-              {entry.notes}
-            </span>
+              <LuPencil aria-hidden="true" className="size-4" />
+            </button>
           )}
-        </div>
-        {entry.available && (
           <button
             type="button"
-            className="ghostButton shrink-0 border-0 p-2"
-            onClick={startEditing}
-            aria-label={`Edit ${title} in ${slotLabel}`}
+            className={`${icon} text-muted-foreground hover:text-destructive`}
+            onClick={() => run(() => removeEntry(planId, entry.id))}
+            disabled={busy}
+            aria-label={`Remove ${title} from ${slotLabel}`}
+            title="Remove"
           >
-            <FaPen aria-hidden="true" />
+            <LuTrash2 aria-hidden="true" className="size-4" />
           </button>
-        )}
-        <button
-          type="button"
-          className="dangerButton shrink-0"
-          onClick={() => run(() => removeEntry(planId, entry.id))}
-          disabled={busy}
-          aria-label={`Remove ${title} from ${slotLabel}`}
-        >
-          <FaTrash aria-hidden="true" />
-        </button>
+          {extra}
+        </span>
       </div>
       {error.message && (
-        <p role="alert" className="mt-1 text-destructive">
+        <p role="alert" className="mb-1 text-sm text-destructive">
           {error.message}
         </p>
       )}

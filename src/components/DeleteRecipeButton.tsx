@@ -26,7 +26,7 @@ export default function DeleteRecipeButton({ recipeId }: { recipeId: string }) {
   return (
     <button
       type="button"
-      className="dangerButton p-2"
+      className="flex size-12 items-center justify-center rounded-[10px] border border-border text-muted-foreground transition-colors hover:bg-band hover:text-destructive disabled:opacity-50"
       onClick={handleDelete}
       disabled={deleting}
       aria-label="Delete recipe"
