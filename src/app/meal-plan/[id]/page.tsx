@@ -5,6 +5,8 @@ import { GroceryListButton } from "@/components/NewGroceryList";
 import { listGroceryLists } from "@/lib/api/groceryLists";
 import MealPlanGrid from "@/components/MealPlanGrid";
 import MealPlanSettings from "@/components/MealPlanSettings";
+import PlanInfo, { planAims } from "@/components/PlanInfo";
+import { getProfile } from "@/lib/api/profile";
 import { ApiError } from "@/lib/api/client";
 import { getMealPlan } from "@/lib/api/mealPlans";
 import { getTags } from "@/lib/api/tags";
@@ -32,9 +34,10 @@ export default async function MealPlanPage({
     throw err;
   }
 
-  const [tags, lists] = await Promise.all([
+  const [tags, lists, profile] = await Promise.all([
     getTags().catch(() => []),
     listGroceryLists(),
+    getProfile(),
   ]);
   const groceryList = lists.find((list) => list.mealPlanId === plan.id);
   const now = today();
@@ -88,7 +91,8 @@ export default async function MealPlanPage({
             )}
           </MealPlanSettings>
         </header>
-        <MealPlanGrid plan={plan} />
+        <PlanInfo planId={plan.id} settings={plan.settings} profile={profile} />
+        <MealPlanGrid plan={plan} aims={planAims(plan.settings, profile).aims} />
       </div>
     </div>
   );

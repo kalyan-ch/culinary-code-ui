@@ -39,7 +39,14 @@ function dayTotals(entries: MealPlanEntry[]) {
 }
 
 /** The saved plan a week at a time, a row per day (the "Saved plan" design): add, change and remove meals in place. */
-export default function MealPlanGrid({ plan }: { plan: MealPlanDetail }) {
+export default function MealPlanGrid({
+  plan,
+  aims = {},
+}: {
+  plan: MealPlanDetail;
+  /** Daily targets to compare the averages with; see PlanInfo's planAims. */
+  aims?: Partial<Record<Key, number>>;
+}) {
   const days = daysBetween(plan.startDate, plan.endDate);
   const onDay = (day: string) => plan.entries.filter((entry) => entry.plannedDate === day);
   const filled = (day: string) => MEAL_TYPES.filter((meal) => plan.entries.some(inSlot(day, meal))).length;
@@ -129,6 +136,12 @@ export default function MealPlanGrid({ plan }: { plan: MealPlanDetail }) {
               <dd className="text-[21px] font-bold">
                 {fmt(planned.reduce((sum, t) => sum + t[key], 0) / planned.length)}
                 {unit}
+                {aims[key] && (
+                  <span className="text-base font-normal text-muted-foreground">
+                    {" "}
+                    of {fmt(aims[key]!)}
+                  </span>
+                )}
               </dd>
             </div>
           ))}
