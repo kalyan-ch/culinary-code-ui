@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { Abhaya_Libre, Lora } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import { themeScript } from "@/lib/theme";
 import { SessionProvider } from "@/lib/session";
 
-const newsreader = Newsreader({
+// Headings use the Regular weight only; globals.css sets them to 400 to match.
+const abhaya = Abhaya_Libre({
+  weight: "400",
   subsets: ["latin"],
   variable: "--font-heading",
   display: "swap",
 });
 
-const inter = Inter({
+const lora = Lora({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
@@ -34,7 +36,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${newsreader.variable} ${inter.variable} flex min-h-screen flex-col`}
+        className={`${abhaya.variable} ${lora.variable} flex min-h-screen flex-col`}
       >
         <SessionProvider>
           <a href="#main-content" className="sr-only-focusable">

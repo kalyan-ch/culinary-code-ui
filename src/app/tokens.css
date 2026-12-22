@@ -1,7 +1,7 @@
 /* From the "Culinary Code design handoff" artifact (tokens/tokens.css), unchanged apart from this header. Culinary Code design tokens: light + dark, following the device by default.
  * Usage: <html data-theme="system|light|dark">. "system" (or no attribute) follows prefers-color-scheme.
  * Persist the user's choice in localStorage under "cc-theme" and set data-theme before first paint.
- * Fonts: loaded by next/font in layout.tsx (Newsreader display, Inter UI).
+ * Fonts: loaded by next/font in layout.tsx (Abhaya Libre Regular display, Lora UI).
  */
 :root,
 [data-theme="light"] {
@@ -119,8 +119,8 @@
 
 :root {
   /* Type */
-  --font-display: "Newsreader", Georgia, serif;
-  --font-ui: "Inter", system-ui, sans-serif;
+  --font-display: "Abhaya Libre", Georgia, serif;
+  --font-ui: "Lora", Georgia, serif;
   /* Radii */
   --radius-pill: 999px;   /* buttons, chips, segmented controls, search */
   --radius-card: 20px;    /* form cards (16px on phones) */

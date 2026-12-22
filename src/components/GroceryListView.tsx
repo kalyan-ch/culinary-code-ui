@@ -124,7 +124,7 @@ export default function GroceryListView({ list }: { list: GroceryListDetail }) {
           )}
           <button
             type="button"
-            className="dangerButton px-4 py-2.5"
+            className="secondaryButton text-destructive hover:border-destructive"
             onClick={deleteList}
             disabled={busy}
           >

@@ -92,7 +92,7 @@ export default function Header() {
       <div className="pageWrap flex items-center gap-6 py-3 max-sm:gap-3">
         <Link
           href="/"
-          className="flex items-center gap-2.5 font-heading text-2xl font-semibold whitespace-nowrap text-foreground max-sm:text-xl"
+          className="flex items-center gap-2.5 font-heading text-2xl whitespace-nowrap text-foreground max-sm:text-xl"
         >
           <LuChefHat aria-hidden="true" className="size-6 text-primary" />
           Culinary Code

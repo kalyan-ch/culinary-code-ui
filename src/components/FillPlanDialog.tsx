@@ -144,7 +144,7 @@ export default function FillPlanDialog({
           close, even when the fill just took the last empty slot. */}
       <button
         type="button"
-        className="primaryButton px-4 py-2.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        className="primaryButton min-h-11 px-[18px] text-[15px] aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         aria-disabled={!canFill}
         title={canFill ? undefined : "No empty slots from today on"}
         onClick={canFill ? show : undefined}
