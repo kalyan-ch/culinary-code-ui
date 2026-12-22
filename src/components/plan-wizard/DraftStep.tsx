@@ -4,7 +4,7 @@ import Link from "next/link";
 import { LuArrowLeftRight, LuPlus, LuRefreshCw } from "react-icons/lu";
 import AddEntryDialog from "../AddEntryDialog";
 import WeekGrid from "../WeekGrid";
-import WebRecipeDialog from "./WebRecipeDialog";
+import WebRecipeDialog from "../WebRecipeDialog";
 import {
   MEAL_TYPES,
   TARGETS,

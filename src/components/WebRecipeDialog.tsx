@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { LuGlobe } from "react-icons/lu";
-import { FormAlert, toFormError } from "../FormErrors";
+import { FormAlert, toFormError } from "./FormErrors";
 import { importWebRecipes, searchWebRecipes, type ImportedRecipe, type WebRecipe } from "@/lib/api/recipes";
 
 const MAX = 10;

@@ -6,6 +6,7 @@ import { listGroceryLists } from "@/lib/api/groceryLists";
 import MealPlanGrid from "@/components/MealPlanGrid";
 import MealPlanSettings from "@/components/MealPlanSettings";
 import PlanInfo, { planAims } from "@/components/PlanInfo";
+import PlanWebRecipes from "@/components/PlanWebRecipes";
 import { getProfile } from "@/lib/api/profile";
 import { ApiError } from "@/lib/api/client";
 import { getMealPlan } from "@/lib/api/mealPlans";
@@ -78,6 +79,12 @@ export default async function MealPlanPage({
               endDate={plan.endDate}
               tags={tags.map((tag) => tag.name)}
               canFill={canFill}
+            />
+            <PlanWebRecipes
+              planId={plan.id}
+              startDate={plan.startDate}
+              endDate={plan.endDate}
+              settings={plan.settings}
             />
             {/* Longer plans get a list per week, under each week of the grid. */}
             {days.length <= 7 &&
