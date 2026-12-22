@@ -3,17 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LuCheck } from "react-icons/lu";
-import AboutYouStep, { type AboutYou } from "./AboutYouStep";
 import DraftStep from "./DraftStep";
+import GoalStep from "./GoalStep";
 import TargetsStep, { AIM_ALL, AIM_NONE, type Preferences } from "./TargetsStep";
 import { FormAlert, toFormError } from "../FormErrors";
 import { generateMealPlan, replaceDraft, saveDraft } from "@/lib/api/mealPlans";
-import { deleteProfile, saveProfile } from "@/lib/api/profile";
 import {
   MEAL_TYPES,
   TARGETS,
   type DailyTargets,
   type DraftEntry,
+  type Goal,
   type MealPlanDetail,
   type MealPlanDraft,
   type MealPlanEntry,
@@ -27,8 +27,8 @@ import { byAisle, formatAmount } from "@/lib/grocery";
 
 const STEPS = [
   [
-    "About you",
-    "We use these to estimate how much you need to eat each day. Your target updates as you type.",
+    "Your goal",
+    "What this plan is for. Your calorie targets come from your profile and this goal.",
   ],
   [
     "Targets & diet",
@@ -42,32 +42,10 @@ const STEPS = [
   ["Save", "Name your plan. It's saved with its grocery list."],
 ] as const;
 
-const EMPTY_ABOUT: AboutYou = {
-  sex: "",
-  age: "",
-  heightCm: "",
-  weightKg: "",
-  activity: "",
-  goal: "",
-};
-
-const toAbout = (p: Profile): AboutYou => ({
-  sex: p.sex,
-  age: String(p.age),
-  heightCm: String(p.heightCm),
-  weightKg: String(p.weightKg),
-  activity: p.activity,
-  goal: p.goal,
-});
-
 const toTargetFields = (t: DailyTargets) =>
   Object.fromEntries(
     TARGETS.map(({ key }) => [key, String(t[key])]),
   ) as Preferences["targets"];
-
-/** Every "About you" field is filled in, so a profile (and targets) can be saved. */
-const complete = (a: AboutYou) =>
-  Boolean(a.sex && a.age && a.heightCm && a.weightKg && a.activity && a.goal);
 
 const NO_TARGETS = { kcal: "", proteinG: "", carbsG: "", fibreG: "", fatG: "" };
 
@@ -82,7 +60,7 @@ const toDraftEntry = (e: MealPlanEntry): DraftEntry => ({
 /** The wizard's choices for a saved plan: its stored settings, else what its meals show. */
 function prefsFrom(plan: MealPlanDetail, profile?: Profile): Preferences {
   const s = plan.settings;
-  const fromProfile = profile ? toTargetFields(profile.targets) : NO_TARGETS;
+  const fromProfile = profile ? toTargetFields(profile.targetsByGoal[s?.goal ?? "maintain"]) : NO_TARGETS;
   const planned = MEAL_TYPES.filter((meal) => plan.entries.some((e) => e.mealType === meal));
   return {
     targets: Object.fromEntries(
@@ -107,14 +85,15 @@ function prefsFrom(plan: MealPlanDetail, profile?: Profile): Preferences {
 export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?: MealPlanDetail }) {
   const router = useRouter();
   const [step, setStep] = useState(plan ? 1 : 0);
-  const [saved, setSaved] = useState(Boolean(profile));
-  const [about, setAbout] = useState(profile ? toAbout(profile) : EMPTY_ABOUT);
-  const [calculated, setCalculated] = useState(profile?.targets);
+  // The plan's goal; the formula's targets for it come with the profile.
+  const [goal, setGoal] = useState<Goal>(plan?.settings?.goal ?? "maintain");
+  const [goalWeight, setGoalWeight] = useState(
+    plan?.settings?.goalWeightKg ? String(plan.settings.goalWeightKg) : "",
+  );
+  const calculated = profile?.targetsByGoal[goal];
   const [prefs, setPrefs] = useState<Preferences>(() => plan ? prefsFrom(plan, profile) : {
-    targets: profile
-      ? toTargetFields(profile.targets)
-      : toTargetFields({ kcal: 0, proteinG: 0, carbsG: 0, fibreG: 0, fatG: 0 }),
-    aim: AIM_ALL,
+    targets: profile ? toTargetFields(profile.targetsByGoal.maintain) : NO_TARGETS,
+    aim: profile ? AIM_ALL : AIM_NONE,
     diets: profile?.diets ?? [],
     mealTypes: ["breakfast", "lunch", "dinner"],
     days: 7,
@@ -145,50 +124,14 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
     setStep(next);
   };
 
-  const profileRequest = () => ({
-    sex: about.sex as Profile["sex"],
-    age: Number(about.age),
-    heightCm: Number(about.heightCm),
-    weightKg: Number(about.weightKg),
-    activity: about.activity as Profile["activity"],
-    goal: about.goal as Profile["goal"],
-    diets: prefs.diets,
-  });
-
-  // Step 1 → 2: save the stats and take the formula's targets, replacing any earlier ones.
-  // Left incomplete, "About you" is skipped: no profile is saved and the plan has no targets.
-  const submitAbout = () =>
-    run(async () => {
-      if (!complete(about)) {
-        setCalculated(undefined);
-        setPrefs((p) => ({ ...p, targets: NO_TARGETS, aim: AIM_NONE }));
-        go(1);
-        return;
-      }
-      const result = await saveProfile(profileRequest());
-      setSaved(true);
-      setCalculated(result.targets);
-      setPrefs((p) => ({
-        ...p,
-        targets: toTargetFields(result.targets),
-        aim: AIM_ALL,
-      }));
-      go(1);
-    });
-
-  const forget = () => {
-    if (
-      !window.confirm(
-        "Delete your saved height, weight, age and goal from your account?",
-      )
-    )
-      return;
-    run(async () => {
-      await deleteProfile();
-      setSaved(false);
-      setAbout(EMPTY_ABOUT);
-      setCalculated(undefined);
-    });
+  // Step 1 → 2: the targets become the formula's for the chosen goal (none without a profile).
+  const submitGoal = () => {
+    setPrefs((p) =>
+      calculated
+        ? { ...p, targets: toTargetFields(calculated), aim: AIM_ALL }
+        : { ...p, targets: NO_TARGETS, aim: AIM_NONE },
+    );
+    go(1);
   };
 
   const generate = (keep: DraftEntry[] = [], avoid: string[] = avoided, fillEmpty = true) =>
@@ -217,7 +160,6 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
   // Step 2 → 3: keep the diets on the profile for next time, then build a fresh draft.
   const submitPrefs = () =>
     run(async () => {
-      if (complete(about)) await saveProfile(profileRequest());
       setAvoided([]);
       if (plan) {
         // Editing: start from the meals the plan has (or the draft so far) that still fit the
@@ -232,7 +174,9 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
       } else {
         setDraft(await generate([], []));
         setName(
-          `${prefs.days === 7 ? "Week" : "Month"} of ${formatDate(prefs.startDate)}`,
+          prefs.days <= 7
+            ? `Week of ${formatDate(prefs.startDate)}`
+            : `${Math.round(prefs.days / 7)} weeks from ${formatDate(prefs.startDate)}`,
         );
       }
       go(2);
@@ -258,6 +202,12 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
       );
     });
 
+  // After recipes were added from the web: keep every meal, fill the empty slots.
+  const fillEmpty = () =>
+    run(async () => {
+      setDraft(await generate(draft!.entries.map(toDraftEntry), avoided));
+    });
+
   const regenerate = () =>
     run(async () => {
       setDraft(await generate([], avoided));
@@ -275,6 +225,8 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
     ),
     includePublished: prefs.includePublished,
     maxTotalMinutes: prefs.maxTotalMinutes ? Number(prefs.maxTotalMinutes) : null,
+    goal,
+    goalWeightKg: goalWeight ? Number(goalWeight) : null,
   });
 
   const save = (event: React.FormEvent<HTMLFormElement>) => {
@@ -355,11 +307,15 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
       <FormAlert message={error} />
 
       {step === 0 && (
-        <AboutYouStep
-          value={about}
-          onChange={setAbout}
-          onNext={submitAbout}
-          onForget={saved ? forget : undefined}
+        <GoalStep
+          goal={goal}
+          goalWeight={goalWeight}
+          onChange={(nextGoal, nextWeight) => {
+            setGoal(nextGoal);
+            setGoalWeight(nextWeight);
+          }}
+          profile={profile}
+          onNext={submitGoal}
           busy={busy}
         />
       )}
@@ -385,6 +341,8 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
             )}
             onSwap={swap}
             onAdd={add}
+            onFillEmpty={fillEmpty}
+            diets={prefs.diets}
             onRegenerate={regenerate}
             onBack={() => go(1)}
             onNext={() => go(3)}
@@ -394,8 +352,9 @@ export default function PlanWizard({ profile, plan }: { profile?: Profile; plan?
         {step === 3 && draft && (
           <div className="flex flex-col gap-5">
             <p className="text-muted-foreground">
-              It&apos;s saved with the plan; you can tick items off and add your
-              own there.
+              {draft.days.length > 7
+                ? "This is week 1's list, saved with the plan. Make each later week's list from the plan's page when you get there."
+                : "It's saved with the plan; you can tick items off and add your own there."}
             </p>
             {byAisle(draft.groceries).map(([category, label, items]) => (
               <section key={category} aria-labelledby={`preview-${category}`}>

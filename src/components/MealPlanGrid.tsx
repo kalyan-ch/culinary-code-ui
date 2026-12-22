@@ -1,16 +1,21 @@
 "use client";
 
-import { LuPlus } from "react-icons/lu";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { LuPlus, LuShoppingBasket } from "react-icons/lu";
 import AddEntryDialog from "./AddEntryDialog";
 import MealPlanEntryItem from "./MealPlanEntryItem";
 import WeekGrid from "./WeekGrid";
+import { createGroceryList } from "@/lib/api/groceryLists";
 import {
   MEAL_TYPES,
+  type GroceryListSummary,
   type MealPlanDetail,
   type MealPlanEntry,
   type MealType,
 } from "@/lib/api/types";
-import { daysBetween, formatDay } from "@/lib/dates";
+import { daysBetween, formatDate, formatDay } from "@/lib/dates";
 import { inSlot } from "@/lib/plan";
 
 const NUTRIENTS = [
@@ -39,13 +44,55 @@ function dayTotals(entries: MealPlanEntry[]) {
 }
 
 /** The saved plan a week at a time, a row per day (the "Saved plan" design): add, change and remove meals in place. */
+/** A long plan's week: opens that week's grocery list, or makes it from the week's meals. */
+function WeekGroceryList({ plan, week, lists }: { plan: MealPlanDetail; week: string[]; lists: GroceryListSummary[] }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const range = `${formatDate(week[0])}–${formatDate(week[week.length - 1])}`;
+  const list = lists.find((l) => l.fromDate === week[0]);
+  if (list) {
+    return (
+      <Link href={`/meal-plan/grocery-list/${list.id}`} className="secondaryButton self-start">
+        <LuShoppingBasket aria-hidden="true" /> Grocery list for {range}
+      </Link>
+    );
+  }
+  const make = async () => {
+    setBusy(true);
+    setError(undefined);
+    try {
+      const made = await createGroceryList(`Groceries for ${plan.name}, ${range}`, plan.id, week[0], week[week.length - 1]);
+      router.push(`/meal-plan/grocery-list/${made.id}`);
+    } catch {
+      setError("Couldn't make the list. Please try again.");
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <button type="button" className="secondaryButton" onClick={make} disabled={busy}>
+        <LuShoppingBasket aria-hidden="true" /> {busy ? "Making list..." : `Make the grocery list for ${range}`}
+      </button>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function MealPlanGrid({
   plan,
   aims = {},
+  lists = [],
 }: {
   plan: MealPlanDetail;
   /** Daily targets to compare the averages with; see PlanInfo's planAims. */
   aims?: Partial<Record<Key, number>>;
+  /** This plan's grocery lists; a plan longer than a week gets one per week. */
+  lists?: GroceryListSummary[];
 }) {
   const days = daysBetween(plan.startDate, plan.endDate);
   const onDay = (day: string) => plan.entries.filter((entry) => entry.plannedDate === day);
@@ -122,9 +169,12 @@ export default function MealPlanGrid({
 
   const summary = (week: string[]) => {
     const planned = week.map((day) => dayTotals(onDay(day))).filter((t) => t !== null);
+    const groceries = days.length > 7 && planned.length > 0 && <WeekGroceryList plan={plan} week={week} lists={lists} />;
     if (planned.length === 0) return null;
     return (
-      <div className="border-t border-line pt-[22px]">
+      <div className="flex flex-col gap-4 border-t border-line pt-[22px]">
+        {groceries}
+        <div>
         <h3 className="mb-3 text-lg font-bold">
           Average per planned day{" "}
           <span className="font-normal text-muted-foreground">per person, approximate</span>
@@ -146,6 +196,7 @@ export default function MealPlanGrid({
             </div>
           ))}
         </dl>
+        </div>
       </div>
     );
   };

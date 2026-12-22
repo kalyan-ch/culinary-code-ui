@@ -75,6 +75,9 @@ function Account() {
       {open && (
         <div className="card absolute top-12 right-0 z-50 flex w-56 flex-col gap-2 p-4 shadow-lg">
           <p className="truncate font-medium">{user.displayName}</p>
+          <Link href="/profile" className="ghostButton" onClick={() => setOpen(false)}>
+            Your profile
+          </Link>
           <button type="button" className="ghostButton" onClick={logout}>
             Sign out
           </button>

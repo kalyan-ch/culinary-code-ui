@@ -54,3 +54,31 @@ export function updateRecipe(id: string, body: RecipeUpdateRequest) {
 export function deleteRecipe(id: string) {
   return apiClient.delete<void>(`/api/v1/recipe/${id}`);
 }
+
+/** A recipe page found on the web, not yet imported. */
+export interface WebRecipe {
+  title: string;
+  url: string;
+  site: string;
+  description: string;
+}
+
+/** One picked page's import: the saved recipe, or why it failed. */
+export interface ImportedRecipe {
+  url: string;
+  recipeId: string | null;
+  title: string | null;
+  /** Imported before, so the existing recipe was reused. */
+  existing: boolean;
+  error: string | null;
+}
+
+/** Searches the web for recipe pages; nothing is saved. 503 until the server has a search key. */
+export function searchWebRecipes(q: string) {
+  return apiClient.get<WebRecipe[]>(`/api/v1/recipe/web/search?q=${encodeURIComponent(q)}`);
+}
+
+/** Imports the picked pages as the user's private recipes. */
+export function importWebRecipes(urls: string[]) {
+  return apiClient.post<ImportedRecipe[]>("/api/v1/recipe/web/import", { urls });
+}

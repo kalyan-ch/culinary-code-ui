@@ -16,9 +16,12 @@ export function getGroceryList(id: string) {
   return apiClient.get<GroceryListDetail>(`${BASE}/${id}`);
 }
 
-/** With a meal plan the list is generated from it; without one it's a casual list. */
-export function createGroceryList(name: string, mealPlanId?: string) {
-  return apiClient.post<GroceryListDetail>(BASE, { name, mealPlanId });
+/**
+ * With a meal plan the list is generated from it (only fromDate–toDate when given, e.g. one
+ * week); without one it's a casual list.
+ */
+export function createGroceryList(name: string, mealPlanId?: string, fromDate?: string, toDate?: string) {
+  return apiClient.post<GroceryListDetail>(BASE, { name, mealPlanId, fromDate, toDate });
 }
 
 export function deleteGroceryList(id: string) {

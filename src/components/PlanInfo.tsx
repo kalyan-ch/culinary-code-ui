@@ -24,17 +24,15 @@ export function planAims(
     TARGETS.filter((t) => settings?.[t.field]).map((t) => [t.key, Number(settings![t.field])]),
   ) as Partial<Record<TargetKey, number>>;
   if (Object.keys(fromPlan).length > 0) return { aims: fromPlan, source: "plan" };
-  if (profile) return { aims: profile.targets, source: "profile" };
+  if (profile) return { aims: profile.targetsByGoal[settings?.goal ?? "maintain"], source: "profile" };
   return { aims: {}, source: null };
 }
 
 /** What the plan aims at and who it's for: daily targets beside the profile's details. */
 export default function PlanInfo({
-  planId,
   settings,
   profile,
 }: {
-  planId: string;
   settings: PlanSettings | null;
   profile?: Profile;
 }) {
@@ -76,6 +74,12 @@ export default function PlanInfo({
         ) : (
           <p className="text-muted-foreground">No targets: this plan was made without them.</p>
         )}
+        {settings?.goal && (
+          <p className="font-semibold">
+            {label(GOALS, settings.goal)}
+            {settings.goalWeightKg ? ` to ${settings.goalWeightKg} kg` : ""}
+          </p>
+        )}
         {settings && (
           <p className="text-[15px] text-muted-foreground">
             {settings.diets?.length ? settings.diets.map(nice).join(", ") : "No diet limits"}
@@ -90,8 +94,8 @@ export default function PlanInfo({
           <h2 id="plan-about" className="text-lg font-bold">
             About you
           </h2>
-          <Link href={`/meal-plan/${planId}/edit`} className="text-sm text-link underline underline-offset-4">
-            Change
+          <Link href="/profile" className="text-sm text-link underline underline-offset-4">
+            Edit profile
           </Link>
         </div>
         {profile ? (
@@ -110,13 +114,13 @@ export default function PlanInfo({
               ))}
             </dl>
             <p className="text-[15px] text-muted-foreground">
-              {label(ACTIVITIES, profile.activity)} · {label(GOALS, profile.goal)} · about{" "}
-              {fmt(profile.targets.kcal)} kcal a day by the formula
+              {label(ACTIVITIES, profile.activity)} · about {fmt(profile.targetsByGoal.maintain.kcal)} kcal a day
+              to maintain
             </p>
           </>
         ) : (
           <p className="text-muted-foreground">
-            No details saved. Add them when editing the plan to get daily targets.
+            No details saved. Add them on your profile page to get calorie targets.
           </p>
         )}
       </section>

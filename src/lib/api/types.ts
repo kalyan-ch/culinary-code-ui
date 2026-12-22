@@ -189,6 +189,8 @@ export interface PlanSettings {
   dailyFatG?: number | null;
   includePublished?: boolean | null;
   maxTotalMinutes?: number | null;
+  goal?: Goal | null;
+  goalWeightKg?: number | null;
 }
 
 export interface MealPlanEntryUpdateRequest {
@@ -242,6 +244,9 @@ export interface GroceryListSummary {
   mealPlanId: string | null;
   itemCount: number;
   checkedCount: number;
+  /** The part of its plan it covers (usually a week); both null for the whole plan. */
+  fromDate: string | null;
+  toDate: string | null;
 }
 
 export interface GroceryItem {
@@ -266,6 +271,8 @@ export interface GroceryListDetail {
   mealPlanId: string | null;
   mealPlanName: string | null;
   items: GroceryItem[];
+  fromDate: string | null;
+  toDate: string | null;
 }
 
 export interface GroceryItemCreateRequest {
@@ -327,19 +334,19 @@ export interface DailyTargets {
   fatG: number;
 }
 
+/** The person's stats. Goals belong to plans (PlanSettings.goal), not here. */
 export interface ProfileRequest {
   sex: Sex;
   age: number;
   heightCm: number;
   weightKg: number;
   activity: Activity;
-  goal: Goal;
   diets: string[];
 }
 
 export interface Profile extends ProfileRequest {
-  /** Calculated from the stats: daily, per person. */
-  targets: DailyTargets;
+  /** The formula's daily targets, per person, for each goal a plan can have. */
+  targetsByGoal: Record<Goal, DailyTargets>;
 }
 
 export interface DraftEntry {

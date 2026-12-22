@@ -79,20 +79,26 @@ export default async function MealPlanPage({
               tags={tags.map((tag) => tag.name)}
               canFill={canFill}
             />
-            {groceryList ? (
-              <Link
-                href={`/meal-plan/grocery-list/${groceryList.id}`}
-                className="secondaryButton"
-              >
-                Grocery list
-              </Link>
-            ) : (
-              <GroceryListButton plan={plan} />
-            )}
+            {/* Longer plans get a list per week, under each week of the grid. */}
+            {days.length <= 7 &&
+              (groceryList ? (
+                <Link
+                  href={`/meal-plan/grocery-list/${groceryList.id}`}
+                  className="secondaryButton"
+                >
+                  Grocery list
+                </Link>
+              ) : (
+                <GroceryListButton plan={plan} />
+              ))}
           </MealPlanSettings>
         </header>
-        <PlanInfo planId={plan.id} settings={plan.settings} profile={profile} />
-        <MealPlanGrid plan={plan} aims={planAims(plan.settings, profile).aims} />
+        <PlanInfo settings={plan.settings} profile={profile} />
+        <MealPlanGrid
+          plan={plan}
+          aims={planAims(plan.settings, profile).aims}
+          lists={lists.filter((list) => list.mealPlanId === plan.id)}
+        />
       </div>
     </div>
   );

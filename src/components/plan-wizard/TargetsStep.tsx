@@ -89,8 +89,8 @@ export default function TargetsStep({
   busy,
 }: TargetsStepProps) {
   const { targets, aim } = value;
-  // An edited plan's length, offered beside 1 and 4 weeks even after picking one of those.
-  const [ownLength] = useState(value.days === 7 || value.days === 28 ? null : value.days);
+  // An edited plan's length, offered beside the standard ones even after picking one of those.
+  const [ownLength] = useState([7, 28, 56, 84, 182].includes(value.days) ? null : value.days);
   const amount = (key: TargetKey) => Math.max(0, Number(targets[key]) || 0);
   const macroKcal = MACROS.map((m) =>
     aim[m.key] ? amount(m.key) * m.kcalPerG : 0,
@@ -362,6 +362,9 @@ export default function TargetsStep({
                   [
                     [7, "1 week"],
                     [28, "4 weeks"],
+                    [56, "8 weeks"],
+                    [84, "12 weeks"],
+                    [182, "26 weeks"],
                     ...(ownLength ? [[ownLength, `${ownLength} days (current)`] as const] : []),
                   ] as const
                 ).map(([days, label]) => (

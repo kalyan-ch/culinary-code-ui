@@ -4,6 +4,7 @@ import Link from "next/link";
 import { LuArrowLeftRight, LuPlus, LuRefreshCw } from "react-icons/lu";
 import AddEntryDialog from "../AddEntryDialog";
 import WeekGrid from "../WeekGrid";
+import WebRecipeDialog from "./WebRecipeDialog";
 import {
   MEAL_TYPES,
   TARGETS,
@@ -25,6 +26,10 @@ interface DraftStepProps {
   /** Puts a picked recipe in an empty slot and rebuilds the draft around it. */
   onAdd: (plannedDate: string, mealType: MealType, recipe: RecipeDTO) => Promise<void>;
   onRegenerate: () => void;
+  /** Rebuilds the draft keeping its meals, filling empty slots (after adding recipes). */
+  onFillEmpty: () => Promise<void>;
+  /** The plan's diets, to start a web search with. */
+  diets: string[];
   onBack: () => void;
   onNext: () => void;
   busy: boolean;
@@ -35,7 +40,18 @@ const nice = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 // Which miss to name when a day has several: protein first, as the hardest to make up.
 const PRIORITY: TargetKey[] = ["proteinG", "kcal", "fibreG", "carbsG", "fatG"];
 
-export default function DraftStep({ draft, aims, onSwap, onAdd, onRegenerate, onBack, onNext, busy }: DraftStepProps) {
+export default function DraftStep({
+  draft,
+  aims,
+  onSwap,
+  onAdd,
+  onRegenerate,
+  onFillEmpty,
+  diets,
+  onBack,
+  onNext,
+  busy,
+}: DraftStepProps) {
   const meals = MEAL_TYPES.filter(
     (meal) =>
       draft.entries.some((e) => e.mealType === meal) || draft.unfilled.some((u) => u.mealType === meal),
@@ -59,6 +75,9 @@ export default function DraftStep({ draft, aims, onSwap, onAdd, onRegenerate, on
     return `${t.label} ${fmt(gap)} ${t.unit} ${under ? "short" : "over"}`;
   };
   const okDays = days.filter((d) => !reason(d)).length;
+  // The web search starts from what's missing: the diet and the first empty meal.
+  const webQuery = [...diets, draft.unfilled[0]?.mealType ?? meals[0] ?? "dinner"].join(" ");
+  const findOnline = <WebRecipeDialog query={webQuery} onFill={onFillEmpty} busy={busy} />;
   const nav = (
     <div className="flex justify-between gap-2">
       <button type="button" className="ghostButton" onClick={onBack}>
@@ -94,6 +113,7 @@ export default function DraftStep({ draft, aims, onSwap, onAdd, onRegenerate, on
           <button type="button" className="primaryButton px-5" onClick={onBack}>
             Change diet or time limits
           </button>
+          {findOnline}
           <Link href="/recipe/create" className="secondaryButton">
             Add recipes
           </Link>
@@ -226,9 +246,12 @@ export default function DraftStep({ draft, aims, onSwap, onAdd, onRegenerate, on
           {draft.excludedIncomplete > 0 &&
             ` ${plural(draft.excludedIncomplete, "recipe")} skipped because their nutrition is incomplete.`}
         </p>
-        <button type="button" className="secondaryButton" onClick={onRegenerate} disabled={busy}>
-          <LuRefreshCw aria-hidden="true" /> {busy ? "Working..." : "Start over"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {draft.unfilled.length > 0 && findOnline}
+          <button type="button" className="secondaryButton" onClick={onRegenerate} disabled={busy}>
+            <LuRefreshCw aria-hidden="true" /> {busy ? "Working..." : "Start over"}
+          </button>
+        </div>
       </div>
       <WeekGrid
         days={days}

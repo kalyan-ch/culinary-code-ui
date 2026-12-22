@@ -1,24 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { LuArrowRight, LuCheck } from "react-icons/lu";
+import { LuCheck } from "react-icons/lu";
 import {
   ACTIVITIES,
   GOALS,
   type Activity,
   type Goal,
+  type Profile,
   type Sex,
 } from "@/lib/api/types";
 
-/** Numbers stay strings while typing, so a cleared field isn't forced back to 0. */
+/** The person's stats; their goal belongs to each plan. Numbers stay strings while typing. */
 export interface AboutYou {
   sex: Sex | "";
   age: string;
   heightCm: string;
   weightKg: string;
   activity: Activity | "";
-  goal: Goal | "";
 }
+
+export const EMPTY_ABOUT: AboutYou = { sex: "", age: "", heightCm: "", weightKg: "", activity: "" };
+
+export const toAbout = (p: Profile): AboutYou => ({
+  sex: p.sex,
+  age: String(p.age),
+  heightCm: String(p.heightCm),
+  weightKg: String(p.weightKg),
+  activity: p.activity,
+});
+
+/** Every field is filled in, so the profile can be saved. */
+export const complete = (a: AboutYou) => Boolean(a.sex && a.age && a.heightCm && a.weightKg && a.activity);
 
 /** Feet and whole inches for a height in cm, rounding 11.6 in up to the next foot. */
 function toFeet(cm: string) {
@@ -33,13 +46,15 @@ function toCm(ft: string, inch: string) {
   return String(Math.round((Number(ft || 0) * 12 + Number(inch || 0)) * 25.4) / 10);
 }
 
-interface AboutYouStepProps {
+interface ProfileFormProps {
   value: AboutYou;
   onChange: (value: AboutYou) => void;
-  onNext: () => void;
+  onSave: () => void;
   /** Shown when details are saved on the account. */
   onForget?: () => void;
   busy: boolean;
+  /** "Saved" after a save, until the next edit. */
+  saved: boolean;
 }
 
 const FACTORS: Record<Activity, number> = {
@@ -67,13 +82,15 @@ function estimate(a: AboutYou) {
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
-export default function AboutYouStep({
+/** The profile page's form: the person's stats, with the calories they give for each goal. */
+export default function ProfileForm({
   value,
   onChange,
-  onNext,
+  onSave,
   onForget,
   busy,
-}: AboutYouStepProps) {
+  saved,
+}: ProfileFormProps) {
   const set =
     (field: keyof AboutYou) => (event: React.ChangeEvent<HTMLInputElement>) =>
       onChange({ ...value, [field]: event.target.value });
@@ -85,11 +102,6 @@ export default function AboutYouStep({
     onChange({ ...value, heightCm: toCm(next.ft, next.inch) });
   };
   const calc = estimate(value);
-  const kcal = calc && value.goal ? calc.byGoal[value.goal] : undefined;
-  const adjust =
-    kcal === undefined
-      ? undefined
-      : Math.round(kcal) - Math.round(calc!.maintenance);
 
   const outOfRange = (
     field: "age" | "heightCm" | "weightKg",
@@ -138,7 +150,7 @@ export default function AboutYouStep({
       className="flex flex-wrap items-start gap-8"
       onSubmit={(event) => {
         event.preventDefault();
-        onNext();
+        onSave();
       }}
     >
       <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-9">
@@ -240,59 +252,24 @@ export default function AboutYouStep({
           ))}
         </fieldset>
 
-        <fieldset>
-          <legend className="eyebrow mb-3.5">Your goal</legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3">
-            {GOALS.map(([key, label, hint]) => (
-              <label
-                key={key}
-                className="optionCard flex-col items-start gap-2.5 p-4.5"
-              >
-                <input
-                  type="radio"
-                  className="sr-only"
-                  name="goal"
-                  value={key}
-                  checked={value.goal === key}
-                  onChange={set("goal")}
-                />
-                <span className="flex items-center gap-3 font-semibold">
-                  <span className="radioDot" aria-hidden="true" />
-                  {label}
-                </span>
-                <span className="text-sm text-muted-foreground">{hint}</span>
-                {calc && (
-                  <span className="text-sm tabular-nums">
-                    {fmt(calc.byGoal[key])} kcal a day
-                  </span>
-                )}
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         <p className="text-sm text-muted-foreground">
-          All optional: fill in every field to get daily targets, or leave them
-          blank to plan without nutrition targets.
+          Used for every plan&apos;s calorie targets. Each plan sets its own goal
+          and goal weight.
         </p>
 
         <div className="stepActions">
-          <span className="text-sm text-muted-foreground max-sm:hidden">
-            Step 1 of 5
-          </span>
-          <span className="flex flex-none flex-col sm:hidden">
-            <span className="text-xs text-muted-foreground">Daily target</span>
-            <span className="text-lg font-semibold tabular-nums">
-              {kcal === undefined ? "—" : `${fmt(kcal)} kcal`}
+          {saved && (
+            <span className="flex items-center gap-2 text-sm text-ok">
+              <LuCheck aria-hidden="true" /> Saved
             </span>
-          </span>
+          )}
           <button
             type="submit"
-            className="primaryButton rounded-full px-6 max-sm:flex-1"
-            disabled={busy}
+            className="primaryButton ml-auto rounded-full px-6 max-sm:flex-1"
+            disabled={busy || !complete(value)}
           >
-            {busy ? "Calculating..." : "Next: targets & diet"}{" "}
-            <LuArrowRight aria-hidden="true" />
+            {busy ? "Saving..." : "Save profile"}
           </button>
         </div>
       </div>
@@ -302,41 +279,26 @@ export default function AboutYouStep({
         aria-label="Your daily target"
       >
         <div className="card flex flex-col gap-5 p-6">
-          <p className="eyebrow">Your daily target</p>
-          <p className="flex items-baseline gap-2">
-            <span className="font-heading text-6xl leading-none tabular-nums">
-              {kcal === undefined ? "—" : fmt(kcal)}
-            </span>
-            <span className="text-muted-foreground">kcal</span>
-          </p>
+          <p className="eyebrow">Your daily calories</p>
           {calc ? (
-            <dl className="flex flex-col gap-2.5 border-t border-border pt-4 text-[15px] text-muted-foreground">
+            <dl className="flex flex-col gap-2.5 text-[15px] text-muted-foreground">
               {[
-                ["Resting burn", fmt(calc.bmr)],
-                ["With your activity", fmt(calc.maintenance)],
-                [
-                  "For your goal",
-                  adjust === undefined
-                    ? "—"
-                    : adjust === 0
-                      ? "±0"
-                      : `${adjust > 0 ? "+" : "−"}${fmt(Math.abs(adjust))}`,
-                ],
+                ["Resting burn", calc.bmr],
+                ["With your activity", calc.maintenance],
+                ...GOALS.map(([key, label]) => [label, calc.byGoal[key]] as const),
               ].map(([term, amount]) => (
                 <div key={term} className="flex justify-between gap-3">
                   <dt>{term}</dt>
-                  <dd className="tabular-nums text-foreground">{amount}</dd>
+                  <dd className="tabular-nums text-foreground">{fmt(Number(amount))} kcal</dd>
                 </div>
               ))}
             </dl>
           ) : (
-            <p className="border-t border-border pt-4 text-sm text-muted-foreground">
-              Fill in your details to see it.
-            </p>
+            <p className="text-sm text-muted-foreground">Fill in your details to see them.</p>
           )}
           <p className="text-[13px] text-muted-foreground">
-            Mifflin–St Jeor estimate, not medical advice. You can fine-tune it,
-            and your macros, on the next step.
+            Mifflin–St Jeor estimate, not medical advice. A plan&apos;s goal picks one, and
+            you can fine-tune it there.
           </p>
         </div>
         <div className="card flex flex-col gap-1.5 px-6 py-5">
