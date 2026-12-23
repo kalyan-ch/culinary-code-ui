@@ -55,12 +55,15 @@ export function deleteRecipe(id: string) {
   return apiClient.delete<void>(`/api/v1/recipe/${id}`);
 }
 
-/** A recipe page found on the web, not yet imported. */
+/** A web page checked to hold a single importable recipe; not yet imported. */
 export interface WebRecipe {
+  /** The recipe's own name, not the page title. */
   title: string;
   url: string;
   site: string;
   description: string;
+  totalMinutes: number | null;
+  ingredientCount: number;
 }
 
 /** One picked page's import: the saved recipe, or why it failed. */

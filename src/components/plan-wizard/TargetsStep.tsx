@@ -58,9 +58,9 @@ export const AIM_ALL: Preferences["aim"] = {
 };
 
 const MACROS = [
-  { key: "proteinG", label: "Protein", kcalPerG: 4, color: "var(--accent)" },
-  { key: "carbsG", label: "Carbs", kcalPerG: 4, color: "var(--m2)" },
-  { key: "fatG", label: "Fat", kcalPerG: 9, color: "var(--m3)" },
+  { key: "proteinG", label: "Protein", kcalPerG: 4, color: "var(--m3)" }, // teal, as in the app
+  { key: "carbsG", label: "Carbs", kcalPerG: 4, color: "var(--accent)" },
+  { key: "fatG", label: "Fat", kcalPerG: 9, color: "var(--m2)" },
 ] as const;
 
 const COOK_TIMES = [

@@ -33,7 +33,7 @@
   --color-muted-foreground: var(--muted);
   --color-border: var(--line2);
   --color-line: var(--line);
-  --color-ring: var(--accent);
+  --color-ring: var(--link);
 
   --color-ink2: var(--ink2);
   --color-soft: var(--soft);
@@ -92,7 +92,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
   }
 }
@@ -182,7 +182,7 @@
   .segmented > label:has(:focus-visible),
   .toggleChip:has(:focus-visible),
   .optionCard:has(:focus-visible) {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
   }
 
@@ -210,7 +210,7 @@
   }
 
   .unitField:has(input:focus-visible) {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
   }
 

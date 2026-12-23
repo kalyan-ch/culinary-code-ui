@@ -34,7 +34,7 @@ export default async function Sidebar({
             href={buildHref(undefined, activeTag)}
             className={`text-sm ${
               !activeCuisine
-                ? "font-medium text-primary"
+                ? "font-medium text-link"
                 : "text-surface-foreground"
             }`}
           >
@@ -49,7 +49,7 @@ export default async function Sidebar({
               )}
               className={`text-sm ${
                 activeCuisine === cuisine
-                  ? "font-medium text-primary"
+                  ? "font-medium text-link"
                   : "text-surface-foreground"
               }`}
             >

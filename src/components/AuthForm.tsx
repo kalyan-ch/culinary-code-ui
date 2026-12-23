@@ -89,7 +89,7 @@ export default function AuthForm({
         {text.switchText}{" "}
         <Link
           href={text.switchHref}
-          className="font-medium text-primary underline"
+          className="font-medium text-link underline"
         >
           {text.switchLabel}
         </Link>
@@ -103,7 +103,7 @@ export default function AuthForm({
           You already have an account —{" "}
           <Link
             href={`/login?email=${encodeURIComponent(duplicateEmail)}`}
-            className="font-medium text-primary underline"
+            className="font-medium text-link underline"
           >
             sign in
           </Link>

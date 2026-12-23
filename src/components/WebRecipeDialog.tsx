@@ -128,15 +128,21 @@ export default function WebRecipeDialog({ query, onFill, busy }: WebRecipeDialog
                   placeholder="e.g. high protein vegetarian dinner"
                 />
                 <button type="submit" className="secondaryButton" disabled={working || q.trim().length < 2}>
-                  {working && !results ? "Searching..." : "Search"}
+                  {working && !results ? "Finding recipes..." : "Search"}
                 </button>
               </form>
 
-              {results && results.length === 0 && <p className="text-muted-foreground">No recipe pages found.</p>}
+              {results && results.length === 0 && (
+                <p className="text-muted-foreground">
+                  No importable recipes found on those pages. Try naming a dish, like &ldquo;chicken tikka
+                  masala&rdquo;.
+                </p>
+              )}
               {results && results.length > 0 && (
                 <>
                   <p className="text-sm text-muted-foreground">
-                    Tick up to {MAX}. They&apos;re only saved, as your own private recipes, when you confirm below.
+                    Single recipes only: round-up articles are opened and their recipes listed instead. Tick up to{" "}
+                    {MAX}; they&apos;re only saved, as your own private recipes, when you confirm below.
                   </p>
                   <ul className="flex flex-col gap-2">
                     {results.map((r) => (
@@ -150,7 +156,11 @@ export default function WebRecipeDialog({ query, onFill, busy }: WebRecipeDialog
                           />
                           <span className="flex min-w-0 flex-col gap-0.5">
                             <span className="font-semibold">{r.title}</span>
-                            <span className="text-sm text-muted-foreground">{r.site}</span>
+                            <span className="text-sm text-muted-foreground">
+                              {[r.site, r.totalMinutes ? `${r.totalMinutes} min` : null, `${r.ingredientCount} ingredients`]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </span>
                             {r.description && <span className="line-clamp-2 text-sm">{r.description}</span>}
                             <a
                               href={r.url}

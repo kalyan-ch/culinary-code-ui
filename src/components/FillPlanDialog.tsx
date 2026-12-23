@@ -174,7 +174,7 @@ export default function FillPlanDialog({
                   >
                     <input
                       type="checkbox"
-                      className="size-4 accent-[var(--accent)]"
+                      className="size-4 accent-[var(--link)]"
                       checked={mealTypes.includes(meal)}
                       onChange={() => toggleMeal(meal)}
                     />
@@ -187,7 +187,7 @@ export default function FillPlanDialog({
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
-                className="size-4 accent-[var(--accent)]"
+                className="size-4 accent-[var(--link)]"
                 checked={includePublished}
                 onChange={(event) => setIncludePublished(event.target.checked)}
               />

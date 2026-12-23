@@ -97,7 +97,7 @@ export default function Header() {
           href="/"
           className="flex items-center gap-2.5 font-heading text-2xl whitespace-nowrap text-foreground max-sm:text-xl"
         >
-          <LuChefHat aria-hidden="true" className="size-6 text-primary" />
+          <LuChefHat aria-hidden="true" className="size-6 text-link" />
           Culinary Code
         </Link>
         <nav aria-label="Main" className="ml-auto flex gap-5 max-sm:hidden">
@@ -110,7 +110,7 @@ export default function Header() {
                 aria-current={current ? "page" : undefined}
                 className={`inline-flex min-h-11 items-center px-1 text-[15px] font-medium hover:text-foreground ${
                   current
-                    ? "text-foreground shadow-[inset_0_-2px_0_var(--accent)]"
+                    ? "text-foreground shadow-[inset_0_-2px_0_var(--link)]"
                     : "text-soft"
                 }`}
               >
